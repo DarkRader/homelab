@@ -9,3 +9,5 @@ resources:
   - plugin-barman-cloud
   - external-dns
   - cloudflare-tunnel
+  - monitoring
+  - grafana
