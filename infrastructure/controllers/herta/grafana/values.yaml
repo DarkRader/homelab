@@ -27,7 +27,9 @@ persistence:
 grafana.ini:
   server:
     domain: grafana.homenir.com
-    root_url: http://grafana.homenir.com
+    root_url: https://grafana.homenir.com
+  auth:
+    disable_login_form: true
   auth.generic_oauth:
     enabled: true
     name: ZITADEL
