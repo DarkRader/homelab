@@ -23,3 +23,21 @@ persistence:
   accessModes:
     - ReadWriteOnce
   size: 4Gi
+
+grafana.ini:
+  server:
+    domain: grafana.homenir.com
+    root_url: http://grafana.homenir.com
+  auth.generic_oauth:
+    enabled: true
+    name: ZITADEL
+    allow_sign_up: true
+    allow_assign_grafana_admin: true
+    client_id: "402078603224875743"
+    use_pkce: true
+    auth_style: InParams
+    scopes: "openid profile email urn:zitadel:iam:org:project:roles"
+    auth_url: https://auth.homenir.com/oauth/v2/authorize
+    token_url: https://auth.homenir.com/oauth/v2/token
+    api_url: https://auth.homenir.com/oidc/v1/userinfo
+    role_attribute_path: contains(keys("urn:zitadel:iam:org:project:roles"), 'grafana_server_admin') && 'GrafanaAdmin' || contains(keys("urn:zitadel:iam:org:project:roles"), 'grafana_admin') && 'Admin' || 'Viewer'
