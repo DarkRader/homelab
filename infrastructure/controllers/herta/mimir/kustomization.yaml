@@ -4,6 +4,7 @@ namespace: monitoring
 
 resources:
   - ../../base/mimir
+  - datasource.yaml
 
 configMapGenerator:
   - name: mimir-values
