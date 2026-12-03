@@ -1,0 +1,178 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false }, "showThresholdLabels": false, "showThresholdMarkers": true },
+      "targets": [{ "expr": "100 * (1 - sum by (k8s_node_name) (rate(system_cpu_time{state=\"idle\", k8s_node_name=~\"$node\"}[5m])) / sum by (k8s_node_name) (rate(system_cpu_time{k8s_node_name=~\"$node\"}[5m])))", "legendFormat": "{{k8s_node_name}}", "refId": "A" }],
+      "title": "Host CPU Utilization %",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 90 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "options": { "orientation": "auto", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "100 * sum by (k8s_node_name) (system_memory_usage{state=\"used\", k8s_node_name=~\"$node\"}) / sum by (k8s_node_name) (system_memory_usage{k8s_node_name=~\"$node\"})", "legendFormat": "{{k8s_node_name}}", "refId": "A" }],
+      "title": "Host Memory Used % (excl. cache)",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 85 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 5, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "options": { "displayMode": "lcd", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "100 * max by (k8s_node_name, mountpoint) (system_filesystem_usage{state=\"used\", mountpoint=\"/\", k8s_node_name=~\"$node\"}) / (max by (k8s_node_name, mountpoint) (system_filesystem_usage{state=\"used\", mountpoint=\"/\", k8s_node_name=~\"$node\"}) + max by (k8s_node_name, mountpoint) (system_filesystem_usage{state=\"free\", mountpoint=\"/\", k8s_node_name=~\"$node\"}))", "legendFormat": "{{k8s_node_name}} ({{mountpoint}})", "refId": "A" }],
+      "title": "Root Filesystem Used %",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 20, "lineWidth": 2, "stacking": { "mode": "none" } }, "max": 100, "min": 0, "unit": "percent" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "id": 4,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "100 * (1 - sum by (k8s_node_name) (rate(system_cpu_time{state=\"idle\", k8s_node_name=~\"$node\"}[5m])) / sum by (k8s_node_name) (rate(system_cpu_time{k8s_node_name=~\"$node\"}[5m])))", "legendFormat": "{{k8s_node_name}}", "refId": "A" }],
+      "title": "CPU Utilization % Over Time",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "id": 5,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "expr": "system_cpu_load_average_1m{k8s_node_name=~\"$node\"}", "legendFormat": "{{k8s_node_name}} 1m", "refId": "A" },
+        { "expr": "system_cpu_load_average_5m{k8s_node_name=~\"$node\"}", "legendFormat": "{{k8s_node_name}} 5m", "refId": "B" },
+        { "expr": "system_cpu_load_average_15m{k8s_node_name=~\"$node\"}", "legendFormat": "{{k8s_node_name}} 15m", "refId": "C" }
+      ],
+      "title": "System Load Average",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 35, "lineWidth": 1, "stacking": { "mode": "normal" } }, "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 13 },
+      "id": 6,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "sum by (k8s_node_name, state) (system_memory_usage{k8s_node_name=~\"$node\"})", "legendFormat": "{{k8s_node_name}} - {{state}}", "refId": "A" }],
+      "title": "Host Memory Breakdown",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "Bps" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 13 },
+      "id": 7,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "sum by (k8s_node_name, device, direction) (rate(system_disk_io{k8s_node_name=~\"$node\"}[5m]))", "legendFormat": "{{k8s_node_name}} {{device}} ({{direction}})", "refId": "A" }],
+      "title": "Disk I/O Throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "Bps" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 21 },
+      "id": 8,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "sum by (k8s_node_name, device, direction) (rate(system_network_io{k8s_node_name=~\"$node\", device!=\"lo\"}[5m]))", "legendFormat": "{{k8s_node_name}} {{device}} ({{direction}})", "refId": "A" }],
+      "title": "Host Network I/O (excl. lo)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["nodes", "hostmetrics", "herta", "otel"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "mimir" },
+        "definition": "label_values(k8s_node_condition_ready, k8s_node_name)",
+        "includeAll": true,
+        "multi": true,
+        "name": "node",
+        "query": "label_values(k8s_node_condition_ready, k8s_node_name)",
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-3h", "to": "now" },
+  "timezone": "browser",
+  "title": "Herta - Nodes & Hardware (HostMetrics)",
+  "uid": "herta-nodes-host",
+  "version": 1
+}

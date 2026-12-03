@@ -5,6 +5,7 @@ namespace: monitoring
 resources:
   - ../../base/grafana
   - ingress.yaml
+  - dashboards
 
 configMapGenerator:
   - name: grafana-values

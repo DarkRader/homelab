@@ -1,0 +1,282 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 3 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "sum(k8s_node_condition_ready == 1)", "legendFormat": "Ready", "refId": "A" }],
+      "title": "Nodes Ready",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 0 },
+      "id": 2,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "count(k8s_pod_phase{k8s_namespace_name=~\"$namespace\"} == 2)", "legendFormat": "Running", "refId": "A" }],
+      "title": "Running Pods",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 1 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 0 },
+      "id": 3,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "count(k8s_container_ready{k8s_namespace_name=~\"$namespace\"} == 0) or vector(0)", "legendFormat": "Not Ready", "refId": "A" }],
+      "title": "Unready Containers",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 70 },
+              { "color": "red", "value": 85 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 0 },
+      "id": 4,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "100 * sum(k8s_node_cpu_usage{k8s_node_name=~\"$node\"}) / sum(k8s_node_allocatable_cpu{k8s_node_name=~\"$node\"})", "legendFormat": "CPU %", "refId": "A" }],
+      "title": "Cluster CPU Used",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 90 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 0 },
+      "id": 5,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "100 * sum(k8s_node_memory_working_set{k8s_node_name=~\"$node\"}) / sum(k8s_node_allocatable_memory{k8s_node_name=~\"$node\"})", "legendFormat": "Memory %", "refId": "A" }],
+      "title": "Cluster Memory Used",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 0 },
+      "id": 6,
+      "options": { "colorMode": "value", "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "round(sum(increase(k8s_container_restarts{k8s_namespace_name=~\"$namespace\"}[24h])))", "legendFormat": "Restarts", "refId": "A" }],
+      "title": "Container Restarts (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "id": 7,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "expr": "k8s_node_cpu_usage{k8s_node_name=~\"$node\"}", "legendFormat": "{{k8s_node_name}} used", "refId": "A" },
+        { "expr": "k8s_node_allocatable_cpu{k8s_node_name=~\"$node\"}", "legendFormat": "{{k8s_node_name}} allocatable", "refId": "B" }
+      ],
+      "title": "Node CPU Usage vs Allocatable (Cores)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "id": 8,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "expr": "k8s_node_memory_working_set{k8s_node_name=~\"$node\"}", "legendFormat": "{{k8s_node_name}} working set", "refId": "A" },
+        { "expr": "k8s_node_allocatable_memory{k8s_node_name=~\"$node\"}", "legendFormat": "{{k8s_node_name}} allocatable", "refId": "B" }
+      ],
+      "title": "Node Memory Working Set vs Allocatable",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "id": 9,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "topk(10, sum by (k8s_namespace_name, k8s_pod_name) (k8s_pod_cpu_usage{k8s_namespace_name=~\"$namespace\", k8s_node_name=~\"$node\"}))", "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}", "refId": "A" }],
+      "title": "Top 10 Pods by CPU Usage (Cores)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2 }, "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "id": 10,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "topk(10, sum by (k8s_namespace_name, k8s_pod_name) (k8s_pod_memory_working_set{k8s_namespace_name=~\"$namespace\", k8s_node_name=~\"$node\"}))", "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}}", "refId": "A" }],
+      "title": "Top 10 Pods by Memory Working Set",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 1 }, "unit": "Bps" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 20 },
+      "id": 11,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "mean"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "topk(10, sum by (k8s_namespace_name, k8s_pod_name, direction) (rate(k8s_pod_network_io{k8s_namespace_name=~\"$namespace\", k8s_node_name=~\"$node\"}[5m])))", "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}} ({{direction}})", "refId": "A" }],
+      "title": "Top 10 Pods Network I/O",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "color": "red", "index": 0, "text": "Degraded" }, "1": { "color": "green", "index": 1, "text": "Ready" } }, "type": "value" }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "green", "value": 1 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 20 },
+      "id": 12,
+      "options": { "showHeader": true, "sortBy": [{ "desc": false, "displayName": "Value" }] },
+      "targets": [
+        { "expr": "k8s_deployment_available{k8s_namespace_name=~\"$namespace\"} == bool k8s_deployment_desired{k8s_namespace_name=~\"$namespace\"}", "format": "table", "instant": true, "legendFormat": "", "refId": "A" },
+        { "expr": "k8s_statefulset_ready_pods{k8s_namespace_name=~\"$namespace\"} == bool k8s_statefulset_desired_pods{k8s_namespace_name=~\"$namespace\"}", "format": "table", "instant": true, "legendFormat": "", "refId": "B" }
+      ],
+      "title": "Deployments & StatefulSets Health",
+      "transformations": [
+        { "id": "merge", "options": {} },
+        { "id": "organize", "options": { "excludeByName": { "Time": true, "k8s_cluster_name": true }, "renameByName": { "Value": "Healthy", "k8s_deployment_name": "Deployment", "k8s_namespace_name": "Namespace", "k8s_statefulset_name": "StatefulSet" } } }
+      ],
+      "type": "table"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["kubernetes", "herta", "otel"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "mimir" },
+        "definition": "label_values(k8s_pod_phase, k8s_namespace_name)",
+        "includeAll": true,
+        "multi": true,
+        "name": "namespace",
+        "query": "label_values(k8s_pod_phase, k8s_namespace_name)",
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "mimir" },
+        "definition": "label_values(k8s_node_condition_ready, k8s_node_name)",
+        "includeAll": true,
+        "multi": true,
+        "name": "node",
+        "query": "label_values(k8s_node_condition_ready, k8s_node_name)",
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-3h", "to": "now" },
+  "timezone": "browser",
+  "title": "Herta - Cluster Overview",
+  "uid": "herta-cluster-overview",
+  "version": 1
+}

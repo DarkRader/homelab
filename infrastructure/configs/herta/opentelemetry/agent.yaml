@@ -6,6 +6,10 @@ metadata:
 spec:
   mode: daemonset
   serviceAccount: otel-collector
+  tolerations:
+    - key: node-role.kubernetes.io/control-plane
+      operator: Exists
+      effect: NoSchedule
   securityContext:
     runAsUser: 0
   env:
@@ -101,6 +105,12 @@ spec:
           - key: k8s.cluster.name
             value: herta
             action: upsert
+          - key: k8s.node.name
+            value: ${env:K8S_NODE_NAME}
+            action: insert
+          - key: host.name
+            value: ${env:K8S_NODE_NAME}
+            action: insert
       batch:
         send_batch_size: 1024
         timeout: 5s

@@ -1,0 +1,197 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Workloads & Storage (Pods / Containers / PVCs)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "short" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 1 },
+      "id": 1,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "expr": "sum by (k8s_pod_name, k8s_container_name) (container_cpu_usage{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"})", "legendFormat": "{{k8s_pod_name}}/{{k8s_container_name}} usage", "refId": "A" },
+        { "expr": "sum by (k8s_pod_name, k8s_container_name) (k8s_container_cpu_request{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"})", "legendFormat": "{{k8s_pod_name}}/{{k8s_container_name}} request", "refId": "B" },
+        { "expr": "sum by (k8s_pod_name, k8s_container_name) (k8s_container_cpu_limit{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"})", "legendFormat": "{{k8s_pod_name}}/{{k8s_container_name}} limit", "refId": "C" }
+      ],
+      "title": "Container CPU Usage vs Requests & Limits",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "bytes" },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 1 },
+      "id": 2,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "expr": "sum by (k8s_pod_name, k8s_container_name) (container_memory_working_set{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"})", "legendFormat": "{{k8s_pod_name}}/{{k8s_container_name}} working set", "refId": "A" },
+        { "expr": "sum by (k8s_pod_name, k8s_container_name) (k8s_container_memory_request{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"})", "legendFormat": "{{k8s_pod_name}}/{{k8s_container_name}} request", "refId": "B" },
+        { "expr": "sum by (k8s_pod_name, k8s_container_name) (k8s_container_memory_limit{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"})", "legendFormat": "{{k8s_pod_name}}/{{k8s_container_name}} limit", "refId": "C" }
+      ],
+      "title": "Container Memory Working Set vs Requests & Limits",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "max": 100,
+          "min": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 75 },
+              { "color": "red", "value": 85 }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 9 },
+      "id": 3,
+      "options": { "displayMode": "lcd", "orientation": "horizontal", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "100 * (1 - k8s_volume_available{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"} / k8s_volume_capacity{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"})", "legendFormat": "{{k8s_namespace_name}}/{{k8s_pod_name}} ({{k8s_volume_name}})", "refId": "A" }],
+      "title": "Pod Volume / PVC Usage %",
+      "type": "bargauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "yellow", "value": 1 },
+              { "color": "red", "value": 5 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 9 },
+      "id": 4,
+      "options": { "showHeader": true, "sortBy": [{ "desc": true, "displayName": "Value" }] },
+      "targets": [{ "expr": "k8s_container_restarts{k8s_namespace_name=~\"$namespace\", k8s_pod_name=~\"$pod\"} > 0", "format": "table", "instant": true, "legendFormat": "", "refId": "A" }],
+      "title": "Containers With Restarts",
+      "transformations": [
+        { "id": "organize", "options": { "excludeByName": { "Time": true, "k8s_cluster_name": true, "k8s_deployment_name": true, "k8s_statefulset_name": true, "k8s_daemonset_name": true }, "renameByName": { "Value": "Restarts", "k8s_container_name": "Container", "k8s_namespace_name": "Namespace", "k8s_node_name": "Node", "k8s_pod_name": "Pod" } } }
+      ],
+      "type": "table"
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 16 },
+      "id": 101,
+      "title": "Cloudflare Tunnel & Edge Ingress",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "red", "value": null },
+              { "color": "yellow", "value": 4 },
+              { "color": "green", "value": 8 }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 6, "x": 0, "y": 17 },
+      "id": 5,
+      "options": { "colorMode": "value", "graphMode": "area", "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false } },
+      "targets": [{ "expr": "sum(cloudflared_tunnel_ha_connections)", "legendFormat": "HA Connections", "refId": "A" }],
+      "title": "Cloudflare Tunnel HA Connections",
+      "type": "stat"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "reqps" },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 9, "x": 6, "y": 17 },
+      "id": 6,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [{ "expr": "sum by (status_code) (rate(cloudflared_tunnel_response_by_code[5m]))", "legendFormat": "HTTP {{status_code}}", "refId": "A" }],
+      "title": "Cloudflare Tunnel Responses by Status Code",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "mimir" },
+      "fieldConfig": {
+        "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2 }, "unit": "reqps" },
+        "overrides": []
+      },
+      "gridPos": { "h": 7, "w": 9, "x": 15, "y": 17 },
+      "id": 7,
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        { "expr": "sum by (k8s_pod_name) (rate(cloudflared_tunnel_total_requests[5m]))", "legendFormat": "{{k8s_pod_name}} requests", "refId": "A" },
+        { "expr": "sum by (k8s_pod_name) (rate(cloudflared_tunnel_request_errors[5m]))", "legendFormat": "{{k8s_pod_name}} errors", "refId": "B" }
+      ],
+      "title": "Cloudflare Tunnel Requests & Errors",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["workloads", "cloudflare-tunnel", "herta", "otel"],
+  "templating": {
+    "list": [
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "mimir" },
+        "definition": "label_values(k8s_pod_phase, k8s_namespace_name)",
+        "includeAll": true,
+        "multi": true,
+        "name": "namespace",
+        "query": "label_values(k8s_pod_phase, k8s_namespace_name)",
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "datasource": { "type": "prometheus", "uid": "mimir" },
+        "definition": "label_values(k8s_pod_phase{k8s_namespace_name=~\"$namespace\"}, k8s_pod_name)",
+        "includeAll": true,
+        "multi": true,
+        "name": "pod",
+        "query": "label_values(k8s_pod_phase{k8s_namespace_name=~\"$namespace\"}, k8s_pod_name)",
+        "refresh": 2,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": { "from": "now-3h", "to": "now" },
+  "timezone": "browser",
+  "title": "Herta - Workloads, PVCs & Cloudflare Tunnel",
+  "uid": "herta-workloads-tunnel",
+  "version": 1
+}
