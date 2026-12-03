@@ -12,3 +12,4 @@ resources:
   - monitoring
   - grafana
   - mimir
+  - opentelemetry

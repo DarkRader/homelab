@@ -1,0 +1,11 @@
+manager:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      memory: 128Mi
+
+admissionWebhooks:
+  certManager:
+    enabled: true
