@@ -114,6 +114,10 @@ spec:
         endpoint: http://mimir-gateway.monitoring.svc.cluster.local/otlp
         tls:
           insecure: true
+      otlphttp/loki:
+        endpoint: http://loki.monitoring.svc.cluster.local:3100/otlp
+        tls:
+          insecure: true
     service:
       extensions: [health_check]
       pipelines:
@@ -121,3 +125,7 @@ spec:
           receivers: [otlp, k8s_cluster, prometheus]
           processors: [memory_limiter, k8sattributes, resource, batch]
           exporters: [otlphttp/mimir]
+        logs:
+          receivers: [otlp]
+          processors: [memory_limiter, k8sattributes, resource, batch]
+          exporters: [otlphttp/loki]

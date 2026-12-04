@@ -17,3 +17,6 @@ configMapGenerator:
   - name: grafana-dashboard-workloads-tunnel
     files:
       - workloads-and-tunnel.json
+  - name: grafana-dashboard-logs
+    files:
+      - logs-overview.json

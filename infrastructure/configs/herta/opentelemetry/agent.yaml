@@ -25,17 +25,23 @@ spec:
     - name: hostfs
       hostPath:
         path: /
+    - name: varlogpods
+      hostPath:
+        path: /var/log/pods
   volumeMounts:
     - name: hostfs
       mountPath: /hostfs
       readOnly: true
       mountPropagation: HostToContainer
+    - name: varlogpods
+      mountPath: /var/log/pods
+      readOnly: true
   resources:
     requests:
       cpu: 50m
       memory: 128Mi
     limits:
-      memory: 256Mi
+      memory: 384Mi
   config:
     extensions:
       health_check:
@@ -75,11 +81,22 @@ spec:
           - pod
           - container
           - volume
+      filelog:
+        include:
+          - /var/log/pods/*/*/*.log
+        exclude:
+          - /var/log/pods/monitoring_otel-agent*/*/*.log
+        start_at: end
+        include_file_path: true
+        include_file_name: false
+        operators:
+          - id: container-parser
+            type: container
     processors:
       memory_limiter:
         check_interval: 1s
-        limit_mib: 200
-        spike_limit_mib: 50
+        limit_mib: 300
+        spike_limit_mib: 64
       k8sattributes:
         auth_type: serviceAccount
         passthrough: false
@@ -119,6 +136,10 @@ spec:
         endpoint: http://mimir-gateway.monitoring.svc.cluster.local/otlp
         tls:
           insecure: true
+      otlphttp/loki:
+        endpoint: http://loki.monitoring.svc.cluster.local:3100/otlp
+        tls:
+          insecure: true
     service:
       extensions: [health_check]
       pipelines:
@@ -126,3 +147,7 @@ spec:
           receivers: [hostmetrics, kubeletstats]
           processors: [memory_limiter, k8sattributes, resource, batch]
           exporters: [otlphttp/mimir]
+        logs:
+          receivers: [filelog]
+          processors: [memory_limiter, k8sattributes, resource, batch]
+          exporters: [otlphttp/loki]
