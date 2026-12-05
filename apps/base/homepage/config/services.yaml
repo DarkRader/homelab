@@ -25,18 +25,14 @@
         description: Workflow Automation Platform
 
 - Monitoring:
-    - Uptime Kuma - Not Exist Yet:
-        icon: si-uptimekuma-#38bdf8
-        href: http://192.168.18.41:3030
-        description: Service Monitor & Status
-    - Prometheus - Not Exist Yet:
-        icon: si-prometheus-#38bdf8
-        href: http://192.168.18.41:3030
-        description: Metrics & Alerts
     - Grafana:
         icon: si-grafana-#38bdf8
         href: https://grafana.homenir.com
         description: Visualization Dashboards
+    - Uptime Kuma - Not Exist Yet:
+        icon: si-uptimekuma-#38bdf8
+        href: http://192.168.18.41:3030
+        description: Service Monitor & Status
 
 - Security and Identity:
     - Zitadel:
