@@ -13,4 +13,5 @@ resources:
   - grafana
   - mimir
   - loki
+  - tempo
   - opentelemetry

@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: tempo-grafana-datasource
+  labels:
+    grafana_datasource: "1"
+data:
+  tempo.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Tempo
+        uid: tempo
+        type: tempo
+        access: proxy
+        url: http://tempo.monitoring.svc.cluster.local:3200
+        isDefault: false
+        editable: false
+        jsonData:
+          httpMethod: GET
+          nodeGraph:
+            enabled: true
+          serviceMap:
+            datasourceUid: mimir
+          tracesToLogsV2:
+            datasourceUid: loki
+            spanStartTimeShift: "-5m"
+            spanEndTimeShift: "5m"
+            filterByTraceID: true
+            filterBySpanID: false
+            tags:
+              - key: "k8s.namespace.name"
+                value: "k8s_namespace_name"
+              - key: "k8s.pod.name"
+                value: "k8s_pod_name"
+          tracesToMetrics:
+            datasourceUid: mimir
+            spanStartTimeShift: "-2m"
+            spanEndTimeShift: "2m"
+            tags:
+              - key: "k8s.namespace.name"
+                value: "k8s_namespace_name"
+              - key: "k8s.pod.name"
+                value: "k8s_pod_name"
+            queries:
+              - name: "Pod CPU Usage"
+                query: "sum(k8s_pod_cpu_usage{$$__tags})"
+              - name: "Pod Memory Working Set"
+                query: "sum(k8s_pod_memory_working_set{$$__tags})"
