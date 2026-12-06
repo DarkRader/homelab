@@ -40,14 +40,16 @@ zitadel:
           PasswordChangeRequired: false
 
 env:
-  - name: ZITADEL_TRACING_TYPE
-    value: "otel"
-  - name: ZITADEL_TRACING_ENDPOINT
-    value: "otel-gateway-collector.monitoring.svc.cluster.local:4317"
-  - name: ZITADEL_TRACING_SERVICENAME
+  - name: ZITADEL_INSTRUMENTATION_SERVICENAME
     value: "zitadel"
-  - name: ZITADEL_TRACING_FRACTION
+  - name: ZITADEL_INSTRUMENTATION_TRACE_FRACTION
     value: "1.0"
+  - name: ZITADEL_INSTRUMENTATION_TRACE_EXPORTER_TYPE
+    value: "grpc"
+  - name: ZITADEL_INSTRUMENTATION_TRACE_EXPORTER_ENDPOINT
+    value: "otel-gateway-collector.monitoring.svc.cluster.local:4317"
+  - name: ZITADEL_INSTRUMENTATION_TRACE_EXPORTER_INSECURE
+    value: "true"
   - name: ZITADEL_DATABASE_POSTGRES_USER_PASSWORD
     valueFrom:
       secretKeyRef:
