@@ -40,6 +40,14 @@ zitadel:
           PasswordChangeRequired: false
 
 env:
+  - name: ZITADEL_TRACING_TYPE
+    value: "otel"
+  - name: ZITADEL_TRACING_ENDPOINT
+    value: "otel-gateway-collector.monitoring.svc.cluster.local:4317"
+  - name: ZITADEL_TRACING_SERVICENAME
+    value: "zitadel"
+  - name: ZITADEL_TRACING_FRACTION
+    value: "1.0"
   - name: ZITADEL_DATABASE_POSTGRES_USER_PASSWORD
     valueFrom:
       secretKeyRef:
@@ -55,3 +63,10 @@ env:
       secretKeyRef:
         name: zitadel-secrets
         key: admin-password
+
+login:
+  env:
+    - name: OTEL_EXPORTER_OTLP_ENDPOINT
+      value: "http://otel-gateway-collector.monitoring.svc.cluster.local:4318"
+    - name: OTEL_TRACES_EXPORTER
+      value: "otlp"

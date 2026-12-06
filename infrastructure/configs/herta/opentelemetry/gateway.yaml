@@ -109,6 +109,20 @@ spec:
       batch:
         send_batch_size: 1024
         timeout: 5s
+    connectors:
+      span_metrics:
+        namespace: traces.span.metrics
+        metrics_flush_interval: 15s
+        histogram:
+          explicit:
+            buckets: [2ms, 5ms, 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2.5s, 5s, 10s]
+        dimensions:
+          - name: http.request.method
+          - name: http.response.status_code
+          - name: rpc.method
+          - name: rpc.grpc.status_code
+        exemplars:
+          enabled: true
     exporters:
       otlphttp/mimir:
         endpoint: http://mimir-gateway.monitoring.svc.cluster.local/otlp
@@ -129,6 +143,10 @@ spec:
           receivers: [otlp, k8s_cluster, prometheus]
           processors: [memory_limiter, k8sattributes, resource, batch]
           exporters: [otlphttp/mimir]
+        metrics/spanmetrics:
+          receivers: [span_metrics]
+          processors: [memory_limiter, batch]
+          exporters: [otlphttp/mimir]
         logs:
           receivers: [otlp]
           processors: [memory_limiter, k8sattributes, resource, batch]
@@ -136,4 +154,4 @@ spec:
         traces:
           receivers: [otlp]
           processors: [memory_limiter, k8sattributes, resource, batch]
-          exporters: [otlp/tempo]
+          exporters: [otlp/tempo, span_metrics]

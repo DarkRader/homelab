@@ -20,3 +20,6 @@ configMapGenerator:
   - name: grafana-dashboard-logs
     files:
       - logs-overview.json
+  - name: grafana-dashboard-traces
+    files:
+      - traces-zitadel.json
