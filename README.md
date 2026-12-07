@@ -21,11 +21,14 @@ The cluster runs **K3s** across three bare-metal nodes:
 * **Kubernetes Distribution**: [K3s](https://k3s.io/) (Lightweight Kubernetes)
 * **GitOps & Delivery**: [Flux v2](https://fluxcd.io/) (Kustomize + Helm Controller, 4-tier dependency pipeline)
 * **CNI & Service Mesh**: [Cilium](https://cilium.io/) (v1.20, eBPF host routing, `kube-proxy` replacement, Hubble UI, L2 announcements)
-* **Ingress & Gateway**: [Cilium Ingress & Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/) (Native Envoy routing with cleartext HTTP/2 `h2c` upstream support)
-* **Database Engine**: [CloudNativePG (CNPG)](https://cloudnative-pg.io/) (High-availability declarative PostgreSQL cluster)
+* **Ingress, Gateway & Edge**: [Cilium Ingress & Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/) (`h2c` HTTP/2 upstream support), [ExternalDNS](https://kubernetes-sigs.github.io/external-dns/), and [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) (`cloudflared`)
+* **TLS Management**: [cert-manager](https://cert-manager.io/) (controller deployed)
+* **Database Engine & Backups**: [CloudNativePG (CNPG)](https://cloudnative-pg.io/) (dedicated per-app HA PostgreSQL clusters) with [Barman Cloud Plugin](https://cloudnative-pg.io/plugin-barman-cloud/) for continuous WAL archiving and daily scheduled backups to Google Cloud Storage (GCS)
 * **Secrets Management**: [External Secrets Operator](https://external-secrets.io/) (ESO syncing secrets from Google Cloud Secret Manager)
-* **Identity & Access Management (IAM)**: [ZITADEL](https://zitadel.com/) (Centralized SSO & OIDC authentication provider)
-* **Local Developer Tooling**: [`mise-en-place`](https://mise.jdx.dev/) (pinned `kubectl`, `flux2`, `hk`, `python`, `gcloud`, `terraform`)
+* **Identity & Access Management (IAM)**: [ZITADEL](https://zitadel.com/) (Centralized SSO & OIDC provider)
+* **Observability (LGTM + OpenTelemetry)**: [OpenTelemetry](https://opentelemetry.io/) Operator & Collectors (`otel-agent` DaemonSet + `otel-gateway` Deployment) feeding [Mimir](https://grafana.com/oss/mimir/) (metrics & trace `span_metrics`), [Loki](https://grafana.com/oss/loki/) (logs), and [Tempo](https://grafana.com/oss/tempo/) (traces), visualized in [Grafana](https://grafana.com/)
+* **Infrastructure as Code & CI/CD**: [Terraform](https://www.terraform.io/) (GCP Workload Identity Federation, GCS state & backup buckets, Secret Manager secrets, backup IAM) and GitHub Actions (`hk` validation, Terraform plan/apply, release notes)
+* **Local Developer Tooling**: DevContainer + [`mise-en-place`](https://mise.jdx.dev/) (pinned `kubectl`, `terraform`, `hk`, `taplo`, `yamlfmt`, `flux2`, `python`, `gcloud`, `hubble`)
 
 ---
 
@@ -33,20 +36,24 @@ The cluster runs **K3s** across three bare-metal nodes:
 
 ```text
 homelab/
+├── .github/workflows/          # CI validation, GCP Terraform pipeline, release notes
+├── .devcontainer/              # DevContainer definition
 ├── clusters/
 │   └── herta/                  # Flux Kustomizations dependency chain
 │       ├── flux-system/        # GitRepository & Flux components
-│       ├── infrastructure-controllers.yaml  # CNPG, Cilium, External Secrets, Node-BlueZ
-│       ├── infrastructure-configs.yaml      # Postgres cluster, L2 IP pools, ClusterSecretStore
-│       ├── databases.yaml      # Declarative CNPG databases & roles pipeline
+│       ├── infrastructure.yaml # Controllers & cluster configs dependency chain
+│       ├── databases.yaml      # Declarative CNPG databases & Barman backups pipeline
 │       └── apps.yaml           # User applications pipeline
 ├── infrastructure/
-│   ├── controllers/            # Helm releases & daemonsets (Cilium, CNPG, ESO, Node-BlueZ)
-│   └── configs/                # Shared cluster configs (HA Postgres, Cilium L2 pools, ESO stores)
-├── databases/                  # Declarative DBs, roles & secrets (Linkding, Zitadel)
-└── apps/
-    ├── base/                   # Environment-agnostic app definitions
-    └── herta/                  # Cluster-specific overlays (Ingress, Gateway, configs, secrets)
+│   ├── controllers/            # Helm releases & DaemonSets (Cilium, CNPG, Barman, ESO, Cert-Manager, ExternalDNS, Cloudflare Tunnel, Node-BlueZ, OTel, Grafana, Mimir, Loki, Tempo)
+│   ├── configs/                # Shared cluster configs (Cilium L2 pools & policies, ClusterSecretStore, OTel Agent & Gateway)
+│   └── iac/gcp/                # Terraform (WIF bootstrap, infra buckets/secrets/IAM, reusable modules)
+├── databases/                  # Per-app HA CNPG clusters, roles, Barman ObjectStores & ScheduledBackups (linkding, zitadel, n8n)
+├── apps/
+│   ├── base/                   # Environment-agnostic app definitions
+│   └── herta/                  # Cluster-specific overlays (Ingress, Gateway, configs, ExternalSecrets)
+├── hk.pkl                      # Git hook & linting rules
+└── mise.toml                   # Pinned CLI tools & operational tasks
 ```
 
 ---
@@ -55,19 +62,27 @@ homelab/
 
 * **Dashboard**: [Homepage](https://gethomepage.dev/) (`http://homepage.homenir.com`)
   * Custom Apple Liquid Glass UI aesthetic with live cluster metrics.
-  * Exposed via Cilium Ingress (`192.168.18.195`).
+  * Exposed on LAN via Cilium Ingress (`192.168.18.195`) + ExternalDNS.
   * Hardened non-root security profile (`runAsUser: 1000`, dropped capabilities).
-* **Identity & Access Management**: [ZITADEL](https://zitadel.com/) (`http://auth.homenir.com`)
-  * Centralized Identity Provider (IdP) for homelab Single Sign-On (SSO) and OIDC.
-  * Backed by CloudNative-PG HA PostgreSQL with automated schema bootstrapping.
-  * Exposed via **Cilium Gateway API** (`192.168.18.196`) with native HTTP/2 (`h2c`) upstream gRPC multiplexing.
-* **Bookmarks**: [Linkding](https://github.com/sissbruecker/linkding) (`http://linkding.homenir.com`)
-  * Integrated with **Zitadel OIDC** for single sign-on authentication (`LD_ENABLE_OIDC: True`).
-  * Backed by dedicated CNPG database and role (`linkding`), credentials managed via External Secrets.
-  * Local-path PVC for thumbnail caching.
+* **Identity & Access Management**: [ZITADEL](https://zitadel.com/) (`https://auth.homenir.com`)
+  * Centralized Identity Provider (IdP) for homelab Single Sign-On (SSO) and OIDC (`ExternalSecure: true`).
+  * Backed by a dedicated CloudNativePG HA PostgreSQL cluster with Barman Cloud GCS backups and automated schema bootstrapping.
+  * Exposed via Cloudflare Tunnel -> **Cilium Gateway API** (`192.168.18.196`) with native HTTP/2 (`h2c`) upstream gRPC multiplexing.
+  * Instrumented with OpenTelemetry distributed tracing (`zitadel` gRPC + `zitadel-login` HTTP) exported to Tempo and Mimir.
+* **Bookmarks**: [Linkding](https://github.com/sissbruecker/linkding) (`https://linkding.homenir.com`)
+  * Integrated with **ZITADEL OIDC** for single sign-on authentication.
+  * Backed by a dedicated CNPG database (`linkding`) with daily GCS backups, ESO-managed secrets, and local-path PVC storage.
+  * Exposed via Cloudflare Tunnel -> Cilium Ingress (`192.168.18.195`).
+* **Workflow Automation**: [n8n](https://n8n.io/) (`https://n8n.homenir.com`)
+  * Self-hosted workflow automation platform exposed via Cloudflare Tunnel -> Cilium Ingress (`192.168.18.195`).
+  * Backed by a dedicated CNPG database (`n8n`) with daily GCS backups, ESO-managed encryption/database secrets, and local-path PVC storage.
 * **Home Automation**: [Home Assistant](https://www.home-assistant.io/) (`http://ha.homenir.com`)
   * Containerized Home Assistant core with host Bluetooth integration via declarative `node-bluez` DaemonSet.
-  * D-Bus socket sharing and unconfined AppArmor for direct hardware Bluetooth device tracking.
+  * D-Bus socket sharing and unconfined AppArmor for direct hardware Bluetooth device tracking, exposed on LAN via Cilium Ingress (`192.168.18.195`) + ExternalDNS.
+* **Observability & Dashboards**: [Grafana](https://grafana.homenir.com) + LGTM Stack (Mimir, Loki, Tempo) & OpenTelemetry
+  * Exposed via Cloudflare Tunnel (`192.168.18.195`) with ZITADEL OIDC SSO (local login form disabled).
+  * Unified metrics (Mimir), logs (Loki), traces (Tempo), and trace-derived `span_metrics` RED metrics with cross-signal trace-to-logs and trace-to-metrics correlation.
+  * Declaratively provisioned dashboards: Cluster Overview, Node Hostmetrics, Workloads & Cloudflare Tunnel, Logs Overview, and Traces & ZITADEL.
 * **Network Observability**: [Hubble](https://github.com/cilium/hubble)
   * Deep eBPF-level flow inspection and real-time service map via Hubble UI.
 
@@ -76,27 +91,30 @@ homelab/
 ## 🗺️ Planned Roadmap & Improvements
 
 * [ ] **Automated TLS & Security**:
-  * [ ] Deploy `cert-manager` for automated Let's Encrypt / Cloudflare Origin TLS certificates.
-  * [ ] Enforce HTTPS end-to-end on Gateway and Ingress endpoints.
-* [ ] **Observability & Monitoring**:
-  * [ ] Prometheus + Grafana metrics stack.
-  * [ ] Centralized cluster logging.
-  * [ ] Uptime Kuma for service availability monitoring.
+  * [ ] Configure `cert-manager` `ClusterIssuer` for automated Let's Encrypt / Cloudflare Origin TLS certificates.
+  * [ ] Enforce HTTPS end-to-end on Gateway and LAN Ingress endpoints.
+* [ ] **Observability & Apps**:
+  * [ ] Deploy Uptime Kuma for service availability monitoring.
+  * [ ] Deploy Vaultwarden for self-hosted password management.
 
 ---
 
 ## 💻 Operations Quickstart
 
-Manage tools and Git hooks with [`mise`](https://mise.jdx.dev/):
+Manage tools, Flux operations, and validation hooks with [`mise`](https://mise.jdx.dev/):
 
 ```bash
-# Install all pinned CLI tools (kubectl, flux2, hk, python, gcloud, terraform)
+# Install all pinned CLI tools (kubectl, terraform, hk, taplo, yamlfmt, flux2, python, gcloud, hubble)
 mise install
 
-# Trigger immediate GitOps sync across all pipelines
-mise flux:sync
-mise flux:reconcile
+# Check GitOps sync status or trigger immediate reconciliation
+mise run flux:status
+mise run flux:reconcile
 
-# Run local code hygiene and YAML validation hooks via hk
-mise hk:check
+# Validate GCP Terraform configuration
+mise run terraform:validate
+mise run terraform:plan
+
+# Run local code hygiene and YAML/TOML validation hooks via hk
+mise run hk:check
 ```
