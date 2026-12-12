@@ -4,7 +4,7 @@
   "timezone": "Europe/Prague",
   "rangeStrategy": "pin",
   "labels": ["dependencies"],
-  "baseBranchPatterns": ["develop"],
+  "baseBranchPatterns": ["main"],
   "prConcurrentLimit": 5,
   "platformAutomerge": true,
   "packageRules": [
