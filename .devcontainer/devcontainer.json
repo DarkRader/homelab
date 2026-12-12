@@ -1,6 +1,6 @@
 {
   "name": "homelab",
-  "image": "ubuntu:24.04",
+  "image": "ubuntu:26.04",
   "features": {
     "ghcr.io/devcontainers/features/common-utils:2": {},
     "ghcr.io/devcontainers-extra/features/mise:1": {}

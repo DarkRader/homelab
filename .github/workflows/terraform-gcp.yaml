@@ -32,16 +32,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Authenticate to GCP (Read-Only Planner)
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.PLANNER_SA }}
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.2.7
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: "terraform"
 
@@ -55,16 +55,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       - name: Authenticate to GCP (Privileged Applier)
-        uses: google-github-actions/auth@v2
+        uses: google-github-actions/auth@v3.0.0
         with:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
           service_account: ${{ env.APPLIER_SA }}
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.2.7
+        uses: jdx/mise-action@v5.6.0
         with:
           install_args: "terraform"
 
