@@ -8,7 +8,7 @@
   "prConcurrentLimit": 5,
   "platformAutomerge": true,
   "packageRules": [
-    { "matchPackagePatterns": ["*"], "matchUpdateTypes": ["patch"], "automerge": true, "prPriority": 20, "addLabels": ["patch"] },
+    { "matchPackagePatterns": ["*"], "matchUpdateTypes": ["patch"], "automerge": false, "prPriority": 20, "addLabels": ["patch"] },
     { "matchPackagePatterns": ["*"], "matchUpdateTypes": ["minor"], "automerge": false, "prPriority": 20, "addLabels": ["minor"] },
     { "matchPackagePatterns": ["*"], "matchUpdateTypes": ["major"], "automerge": false, "prPriority": 20, "addLabels": ["major"] }
   ]
