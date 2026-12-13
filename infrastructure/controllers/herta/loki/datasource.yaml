@@ -16,6 +16,7 @@ data:
         isDefault: false
         editable: false
         jsonData:
+          manageAlerts: false
           derivedFields:
             - name: TraceID
               matcherRegex: '(?:trace_id|traceId)["=: ]+([a-fA-F0-9]{16,32})'

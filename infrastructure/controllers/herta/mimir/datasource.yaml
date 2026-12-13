@@ -19,3 +19,4 @@ data:
           httpMethod: POST
           prometheusType: Mimir
           timeInterval: 30s
+          manageAlerts: false
