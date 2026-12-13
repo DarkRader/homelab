@@ -1,0 +1,55 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: application-error-logs
+    folder: Applications
+    interval: 1m
+    rules:
+      - uid: app-error-or-higher-logs
+        title: Application Error or Higher Logs
+        condition: B
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Error or higher log detected in {{ $labels.k8s_namespace_name }}/{{ $labels.k8s_pod_name }} ({{ $labels.k8s_container_name }})"
+          description: "Matched {{ $values.A.Value }} ERROR/CRITICAL/FATAL/PANIC log line(s) in the last 5 minutes."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            datasourceUid: loki
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              datasource:
+                type: loki
+                uid: loki
+              editorMode: code
+              expr: 'sum by (k8s_namespace_name, k8s_pod_name, k8s_container_name) (count_over_time({k8s_namespace_name=~"home-assistant|homepage|linkding|n8n|zitadel"} |~ `(?i:"level"\s*:\s*"(error|err|fatal|critical|panic|dpanic)"|\blevel="?(error|err|fatal|critical|panic|dpanic)"?\b)|\b(ERROR|CRITICAL|FATAL|PANIC)\b` [5m]))'
+              instant: true
+              queryType: instant
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__

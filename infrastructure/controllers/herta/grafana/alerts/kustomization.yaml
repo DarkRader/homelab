@@ -1,0 +1,19 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_alert: "1"
+
+configMapGenerator:
+  - name: grafana-alert-notifications
+    files:
+      - notifications.yaml
+  - name: grafana-alert-rules-workloads
+    files:
+      - workloads.yaml
+  - name: grafana-alert-rules-logs
+    files:
+      - logs.yaml

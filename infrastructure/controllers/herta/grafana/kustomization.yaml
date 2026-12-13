@@ -6,6 +6,7 @@ resources:
   - ../../base/grafana
   - ingress.yaml
   - dashboards
+  - alerts
 
 configMapGenerator:
   - name: grafana-values

@@ -15,6 +15,12 @@ sidecar:
     searchNamespace: ALL
     provider:
       allowUiUpdates: true
+  alerts:
+    enabled: true
+    label: grafana_alert
+    labelValue: "1"
+    resource: both
+    searchNamespace: ALL
 
 persistence:
   enabled: true

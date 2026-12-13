@@ -1,0 +1,265 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: kubernetes-workloads
+    folder: Workloads
+    interval: 1m
+    rules:
+      - uid: workload-deployment-zero-replicas
+        title: Deployment Down (0 Available Replicas)
+        condition: B
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Deployment {{ $labels.k8s_namespace_name }}/{{ $labels.k8s_deployment_name }} has 0 available replicas"
+          description: "Desired replicas: {{ $values.A.Value }}, available replicas: 0."
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: (k8s_deployment_desired > 0) and (k8s_deployment_available == 0)
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+
+      - uid: workload-deployment-degraded
+        title: Deployment Replicas Degraded
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Deployment {{ $labels.k8s_namespace_name }}/{{ $labels.k8s_deployment_name }} is missing replicas"
+          description: "{{ $values.A.Value }} replica(s) unavailable while other replica(s) remain up."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: (k8s_deployment_desired - k8s_deployment_available) > 0 and (k8s_deployment_available > 0)
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+
+      - uid: workload-statefulset-degraded
+        title: StatefulSet Replicas Degraded or Down
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "StatefulSet {{ $labels.k8s_namespace_name }}/{{ $labels.k8s_statefulset_name }} has unready pods"
+          description: "{{ $values.A.Value }} StatefulSet pod(s) not ready."
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: (k8s_statefulset_desired_pods - k8s_statefulset_ready_pods) > 0
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+
+      - uid: workload-cnpg-db-degraded
+        title: CNPG Database Replicas Degraded or Down
+        condition: B
+        for: 2m
+        noDataState: Alerting
+        execErrState: Error
+        annotations:
+          summary: "CNPG database in {{ $labels.k8s_namespace_name }} has fewer than 2 ready pods"
+          description: "Ready CNPG postgres pods in {{ $labels.k8s_namespace_name }}: {{ $values.A.Value }} (expected 2)."
+        labels:
+          severity: critical
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: count by (k8s_namespace_name) (k8s_pod_phase{k8s_pod_name=~".*-db-cnpg-v0-[0-9]+"} == 2 and on(k8s_namespace_name, k8s_pod_name) (k8s_container_ready == 1))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params: [2]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+
+      - uid: workload-pod-unhealthy
+        title: Pod Unready, Pending, or Failed
+        condition: B
+        for: 3m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Pod {{ $labels.k8s_namespace_name }}/{{ $labels.k8s_pod_name }} is unhealthy"
+          description: "Pod is Pending/Failed or has a Running container that is not ready."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange:
+              from: 300
+              to: 0
+            model:
+              expr: count by (k8s_namespace_name, k8s_pod_name) (((k8s_container_ready == 0) and on(k8s_namespace_name, k8s_pod_name) (k8s_pod_phase == 2)) or on(k8s_namespace_name, k8s_pod_name) (k8s_pod_phase == 1 or k8s_pod_phase == 4))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
+
+      - uid: workload-container-restarts
+        title: Container Restart Detected
+        condition: B
+        for: 0m
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: "Container {{ $labels.k8s_namespace_name }}/{{ $labels.k8s_pod_name }}/{{ $labels.k8s_container_name }} restarted"
+          description: "Detected {{ $values.A.Value }} restart(s) in the last 15 minutes."
+        labels:
+          severity: warning
+        data:
+          - refId: A
+            datasourceUid: mimir
+            relativeTimeRange:
+              from: 900
+              to: 0
+            model:
+              expr: round(increase(k8s_container_restarts[15m]))
+              instant: true
+              range: false
+              refId: A
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: gt
+                    params: [0]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                  type: query
+              refId: B
+              datasource:
+                type: __expr__
+                uid: __expr__
