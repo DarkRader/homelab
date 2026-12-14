@@ -83,6 +83,7 @@ homelab/
   * Exposed via Cloudflare Tunnel (`192.168.18.195`) with ZITADEL OIDC SSO (local login form disabled).
   * Unified metrics (Mimir), logs (Loki), traces (Tempo), and trace-derived `span_metrics` RED metrics with cross-signal trace-to-logs and trace-to-metrics correlation.
   * Declaratively provisioned dashboards: Cluster Overview, Node Hostmetrics, Workloads & Cloudflare Tunnel, Logs Overview, and Traces & ZITADEL.
+  * Declarative Grafana Unified Alerting for Kubernetes workload/Deployment/StatefulSet health, container restarts, CNPG database replicas, and `ERROR+` application logs (currently viewable in Grafana UI; Email & Telegram notifications planned).
 * **Network Observability**: [Hubble](https://github.com/cilium/hubble)
   * Deep eBPF-level flow inspection and real-time service map via Hubble UI.
 
