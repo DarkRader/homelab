@@ -5,4 +5,5 @@ resources:
   - configmap.yaml
   - secret.yaml
   - ingress.yaml
+  - networkpolicy.yaml
   - ../../base/linkding/

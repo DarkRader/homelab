@@ -5,6 +5,7 @@ namespace: zitadel
 resources:
   - secret.yaml
   - gateway.yaml
+  - networkpolicy.yaml
   - ../../base/zitadel/
 
 configMapGenerator:
