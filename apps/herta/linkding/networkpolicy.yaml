@@ -137,11 +137,12 @@ spec:
             - port: "443"
               protocol: TCP
 ---
-apiVersion: cilium.io/v2
-kind: CiliumNetworkPolicy
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
 metadata:
   name: deny-all
 spec:
-  endpointSelector: {}
-  ingress: []
-  egress: []
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
