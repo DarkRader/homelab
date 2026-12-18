@@ -26,12 +26,20 @@ resource "google_storage_bucket_iam_member" "cnpg_backup_n8n" {
   member = "serviceAccount:${google_service_account.cnpg_backup.email}"
 }
 
+# Grant objectAdmin on the Vaultwarden backup bucket
+resource "google_storage_bucket_iam_member" "cnpg_backup_vaultwarden" {
+  bucket = module.cnpg_backup_vaultwarden.name
+  role   = "roles/storage.objectAdmin"
+  member = "serviceAccount:${google_service_account.cnpg_backup.email}"
+}
+
 # Grant bucketViewer (storage.buckets.get) on backup buckets for barman-cloud-check-wal-archive
 resource "google_storage_bucket_iam_member" "cnpg_backup_bucket_viewer" {
   for_each = {
-    linkding = module.cnpg_backup_linkding.name
-    zitadel  = module.cnpg_backup_zitadel.name
-    n8n      = module.cnpg_backup_n8n.name
+    linkding    = module.cnpg_backup_linkding.name
+    zitadel     = module.cnpg_backup_zitadel.name
+    n8n         = module.cnpg_backup_n8n.name
+    vaultwarden = module.cnpg_backup_vaultwarden.name
   }
 
   bucket = each.value
