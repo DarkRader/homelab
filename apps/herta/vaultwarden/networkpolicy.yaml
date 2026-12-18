@@ -55,7 +55,7 @@ metadata:
 spec:
   endpointSelector:
     matchLabels:
-      cnpg.io/podRole: instance
+      app.kubernetes.io/managed-by: cloudnative-pg
   ingress:
     - fromEndpoints:
         - matchLabels:
@@ -66,7 +66,7 @@ spec:
               protocol: TCP
     - fromEndpoints:
         - matchLabels:
-            cnpg.io/podRole: instance
+            app.kubernetes.io/managed-by: cloudnative-pg
       toPorts:
         - ports:
             - port: "5432"
@@ -108,7 +108,7 @@ spec:
               protocol: TCP
     - toEndpoints:
         - matchLabels:
-            cnpg.io/podRole: instance
+            app.kubernetes.io/managed-by: cloudnative-pg
       toPorts:
         - ports:
             - port: "5432"
