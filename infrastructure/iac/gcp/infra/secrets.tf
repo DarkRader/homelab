@@ -95,3 +95,46 @@ module "n8n_encryption_key" {
     app        = "n8n"
   }
 }
+
+module "vaultwarden_db_password" {
+  source         = "../modules/secret"
+  secret_id      = "VAULTWARDEN_DB_PASSWORD"
+  manage_version = true
+
+  generate = {
+    method = "base64"
+    length = 32
+  }
+
+  labels = {
+    managed-by = "terraform"
+    app        = "vaultwarden"
+  }
+}
+
+module "vaultwarden_admin_token" {
+  source         = "../modules/secret"
+  secret_id      = "VAULTWARDEN_ADMIN_TOKEN"
+  manage_version = true
+
+  generate = {
+    method = "base64"
+    length = 32
+  }
+
+  labels = {
+    managed-by = "terraform"
+    app        = "vaultwarden"
+  }
+}
+
+module "vaultwarden_sso_client_secret" {
+  source         = "../modules/secret"
+  secret_id      = "VAULTWARDEN_SSO_CLIENT_SECRET"
+  manage_version = false
+
+  labels = {
+    managed-by = "terraform"
+    app        = "vaultwarden"
+  }
+}

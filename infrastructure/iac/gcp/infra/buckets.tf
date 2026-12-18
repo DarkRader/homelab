@@ -36,3 +36,16 @@ module "cnpg_backup_n8n" {
     purpose    = "cnpg-backup"
   }
 }
+
+module "cnpg_backup_vaultwarden" {
+  source         = "../modules/bucket"
+  name           = "vaultwarden-cnpg-backup"
+  location       = "EUROPE-WEST3"
+  retention_days = 30
+
+  labels = {
+    managed-by = "terraform"
+    app        = "vaultwarden"
+    purpose    = "cnpg-backup"
+  }
+}
