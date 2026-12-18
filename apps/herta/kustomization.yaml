@@ -6,3 +6,4 @@ resources:
   - home-assistant
   - zitadel
   - n8n
+  - vaultwarden
