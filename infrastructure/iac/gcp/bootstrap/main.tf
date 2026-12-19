@@ -1,5 +1,11 @@
 terraform {
   required_version = "1.17.3"
+
+  backend "gcs" {
+    bucket = "homelab-514120-tf-state"
+    prefix = "gcp/bootstrap"
+  }
+
   required_providers {
     google = {
       source  = "hashicorp/google"
