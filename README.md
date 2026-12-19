@@ -100,6 +100,49 @@ homelab/
 
 ---
 
+## 📦 DevContainer & DevPod
+
+This repository includes a [DevContainer definition](.devcontainer/devcontainer.json) that provisions `ubuntu:26.04` with [`mise`](https://mise.jdx.dev/) and all pinned CLI tools from [`mise.toml`](mise.toml), mounts your host `~/.kube` directory, and configures the `k=kubectl` shell alias.
+
+### Prerequisites (on the host machine)
+
+* [Docker](https://www.docker.com/) or [Podman](https://podman.io/) running locally
+* [DevPod](https://devpod.sh/) CLI/App (or a DevContainer-compatible IDE)
+* [Tailscale](https://tailscale.com/) connected on the host (for Kubernetes API access)
+* `~/.kube/config` present on the host (ensure `~/.kube` exists before starting; it is bind-mounted to `/home/ubuntu/.kube`)
+
+### Start on another machine (from GitHub)
+
+```bash
+# First time only: configure the provider (Docker or Podman)
+devpod provider add docker
+# Or with Podman:
+devpod provider add docker -o DOCKER_PATH=podman
+
+# Create/start the workspace directly from GitHub and open your IDE
+devpod up https://github.com/DarkRader/homelab
+
+# Or start in CLI-only mode and connect over SSH
+devpod up https://github.com/DarkRader/homelab --ide none
+devpod ssh homelab
+```
+
+> **Note for rootless Podman:** If you hit file-permission errors on `/home/ubuntu/.kube/config` (UID mismatch with `ubuntu` UID `1000`) or SELinux denials on Fedora/RHEL, configure `--userns=keep-id:uid=1000,gid=1000` (and/or `--security-opt label=disable`) via a host Podman wrapper pointed to by `DOCKER_PATH` rather than adding Podman-only flags to `devcontainer.json`.
+
+### Start from a local clone
+
+```bash
+devpod up .
+
+# CLI-only or rebuild after editing .devcontainer/devcontainer.json
+devpod up . --ide none --recreate
+devpod ssh homelab
+```
+
+Inside an interactive shell, `k` is aliased to `kubectl` (`k get nodes`). If you need local GCP access inside the container, run `gcloud auth application-default login`.
+
+---
+
 ## 💻 Operations Quickstart
 
 Manage tools, Flux operations, and validation hooks with [`mise`](https://mise.jdx.dev/):
