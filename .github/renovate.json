@@ -8,8 +8,32 @@
   "prConcurrentLimit": 5,
   "platformAutomerge": true,
   "packageRules": [
-    { "matchPackagePatterns": ["*"], "matchUpdateTypes": ["patch"], "automerge": false, "prPriority": 20, "addLabels": ["patch"] },
-    { "matchPackagePatterns": ["*"], "matchUpdateTypes": ["minor"], "automerge": false, "prPriority": 20, "addLabels": ["minor"] },
-    { "matchPackagePatterns": ["*"], "matchUpdateTypes": ["major"], "automerge": false, "prPriority": 20, "addLabels": ["major"] }
+    {
+      "matchUpdateTypes": ["patch"],
+      "automerge": false,
+      "prPriority": 20,
+      "addLabels": ["patch"],
+      "matchPackageNames": [
+        "*"
+      ]
+    },
+    {
+      "matchUpdateTypes": ["minor"],
+      "automerge": false,
+      "prPriority": 20,
+      "addLabels": ["minor"],
+      "matchPackageNames": [
+        "*"
+      ]
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "prPriority": 20,
+      "addLabels": ["major"],
+      "matchPackageNames": [
+        "*"
+      ]
+    }
   ]
 }
