@@ -15,5 +15,5 @@
   "remoteEnv": {
     "PATH": "${containerEnv:HOME}/.local/share/mise/shims:${containerEnv:PATH}"
   },
-  "postCreateCommand": "git config --global --add safe.directory \"${containerWorkspaceFolder}\" && echo 'eval \"$(mise activate bash)\"' >> ~/.bashrc && echo 'alias k=kubectl' >> ~/.bashrc && echo 'eval \"$(mise activate zsh)\"' >> ~/.zshrc && echo 'alias k=kubectl' >> ~/.zshrc && mise trust && mise install"
+  "postCreateCommand": "git config --global --add safe.directory \"${containerWorkspaceFolder}\" && git config --global url.\"git@github.com:\".insteadOf \"https://github.com/\" && echo 'eval \"$(mise activate bash)\"' >> ~/.bashrc && echo 'alias k=kubectl' >> ~/.bashrc && echo 'eval \"$(mise activate zsh)\"' >> ~/.zshrc && echo 'alias k=kubectl' >> ~/.zshrc && mise trust && mise install"
 }
