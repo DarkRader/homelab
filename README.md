@@ -1,6 +1,6 @@
 # 🪐 Herta Station Homelab
 
-A bare-metal, high-availability home Kubernetes cluster managed 100% declaratively via GitOps with Flux v2.
+A bare-metal home Kubernetes cluster managed declaratively via GitOps with Flux v2.
 
 ---
 
@@ -18,17 +18,13 @@ The cluster runs **K3s** across three bare-metal nodes:
 
 ## 🛠️ Tech Stack
 
-* **Kubernetes Distribution**: [K3s](https://k3s.io/) (Lightweight Kubernetes)
-* **GitOps & Delivery**: [Flux v2](https://fluxcd.io/) (Kustomize + Helm Controller, 4-tier dependency pipeline)
-* **CNI & Service Mesh**: [Cilium](https://cilium.io/) (v1.20, eBPF host routing, `kube-proxy` replacement, Hubble UI, L2 announcements)
-* **Ingress, Gateway & Edge**: [Cilium Ingress & Gateway API](https://docs.cilium.io/en/stable/network/servicemesh/) (`h2c` HTTP/2 upstream support), [ExternalDNS](https://kubernetes-sigs.github.io/external-dns/), and [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) (`cloudflared`)
-* **TLS Management**: [cert-manager](https://cert-manager.io/) (controller deployed)
-* **Database Engine & Backups**: [CloudNativePG (CNPG)](https://cloudnative-pg.io/) (dedicated per-app HA PostgreSQL clusters) with [Barman Cloud Plugin](https://cloudnative-pg.io/plugin-barman-cloud/) for continuous WAL archiving and daily scheduled backups to Google Cloud Storage (GCS)
-* **Secrets Management**: [External Secrets Operator](https://external-secrets.io/) (ESO syncing secrets from Google Cloud Secret Manager)
-* **Identity & Access Management (IAM)**: [ZITADEL](https://zitadel.com/) (Centralized SSO & OIDC provider)
-* **Observability (LGTM + OpenTelemetry)**: [OpenTelemetry](https://opentelemetry.io/) Operator & Collectors (`otel-agent` DaemonSet + `otel-gateway` Deployment) feeding [Mimir](https://grafana.com/oss/mimir/) (metrics & trace `span_metrics`), [Loki](https://grafana.com/oss/loki/) (logs), and [Tempo](https://grafana.com/oss/tempo/) (traces), visualized in [Grafana](https://grafana.com/)
-* **Infrastructure as Code & CI/CD**: [Terraform](https://www.terraform.io/) (GCP Workload Identity Federation, GCS state & backup buckets, Secret Manager secrets, backup IAM) and GitHub Actions (`hk` validation, Terraform plan/apply, release notes)
-* **Local Developer Tooling**: DevContainer + [`mise-en-place`](https://mise.jdx.dev/) (pinned `kubectl`, `terraform`, `hk`, `taplo`, `yamlfmt`, `flux2`, `python`, `gcloud`, `hubble`)
+* **Kubernetes & GitOps**: [K3s](https://k3s.io/) managed with [Flux v2](https://fluxcd.io/) (4-tier dependency pipeline)
+* **Networking & Security**: [Cilium](https://cilium.io/) (eBPF, `kube-proxy` replacement, L2 announcements, Ingress & Gateway API, NetworkPolicies, Hubble UI), [ExternalDNS](https://kubernetes-sigs.github.io/external-dns/), [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/), and [cert-manager](https://cert-manager.io/)
+* **Databases & Backups**: [CloudNativePG](https://cloudnative-pg.io/) (dedicated per-app PostgreSQL clusters) with [Barman Cloud Plugin](https://cloudnative-pg.io/plugin-barman-cloud/) for WAL archiving and daily GCS backups
+* **Secrets & Identity**: [External Secrets Operator](https://external-secrets.io/) (Google Cloud Secret Manager) and [ZITADEL](https://zitadel.com/) (SSO/OIDC)
+* **Observability**: [OpenTelemetry](https://opentelemetry.io/) feeding [Mimir](https://grafana.com/oss/mimir/) (metrics), [Loki](https://grafana.com/oss/loki/) (logs), and [Tempo](https://grafana.com/oss/tempo/) (traces), with [Grafana](https://grafana.com/) dashboards and Unified Alerting
+* **IaC & CI/CD**: [Terraform](https://www.terraform.io/) (GCP WIF, GCS state & backup buckets, Secret Manager, IAM) and GitHub Actions (`hk` validation, Terraform plan/apply, release-please)
+* **Dev Tooling**: DevContainer + [`mise`](https://mise.jdx.dev/) (`kubectl`, `terraform`, `hk`, `taplo`, `yamlfmt`, `flux2`, `python`, `gcloud`, `hubble`)
 
 ---
 
@@ -36,22 +32,23 @@ The cluster runs **K3s** across three bare-metal nodes:
 
 ```text
 homelab/
-├── .github/workflows/          # CI validation, GCP Terraform pipeline, release notes
+├── .github/workflows/          # CI validation, GCP Terraform pipeline, release-please
 ├── .devcontainer/              # DevContainer definition
 ├── clusters/
 │   └── herta/                  # Flux Kustomizations dependency chain
 │       ├── flux-system/        # GitRepository & Flux components
-│       ├── infrastructure.yaml # Controllers & cluster configs dependency chain
-│       ├── databases.yaml      # Declarative CNPG databases & Barman backups pipeline
-│       └── apps.yaml           # User applications pipeline
+│       ├── infrastructure.yaml # Controllers & cluster configs
+│       ├── databases.yaml      # CNPG databases & Barman backups
+│       └── apps.yaml           # User applications
 ├── infrastructure/
-│   ├── controllers/            # Helm releases & DaemonSets (Cilium, CNPG, Barman, ESO, Cert-Manager, ExternalDNS, Cloudflare Tunnel, Node-BlueZ, OTel, Grafana, Mimir, Loki, Tempo)
-│   ├── configs/                # Shared cluster configs (Cilium L2 pools & policies, ClusterSecretStore, OTel Agent & Gateway)
-│   └── iac/gcp/                # Terraform (WIF bootstrap, infra buckets/secrets/IAM, reusable modules)
-├── databases/                  # Per-app HA CNPG clusters, roles, Barman ObjectStores & ScheduledBackups (linkding, zitadel, n8n)
+│   ├── controllers/            # Core Helm releases & DaemonSets (Cilium, CNPG, ESO, LGTM, OTel, etc.)
+│   ├── configs/                # Cluster configs (Cilium L2 pools, ClusterSecretStore, OTel collectors)
+│   └── iac/gcp/                # Terraform (GCS-backed bootstrap, infra buckets/secrets/IAM, modules)
+├── databases/                  # Per-app CNPG clusters & GCS backups (linkding, zitadel, n8n, vaultwarden)
 ├── apps/
-│   ├── base/                   # Environment-agnostic app definitions
-│   └── herta/                  # Cluster-specific overlays (Ingress, Gateway, configs, ExternalSecrets)
+│   ├── base/                   # Environment-agnostic app manifests
+│   └── herta/                  # Cluster overlays (Ingress/Gateway, ExternalSecrets, NetworkPolicies)
+├── CHANGELOG.md                # Release history
 ├── hk.pkl                      # Git hook & linting rules
 └── mise.toml                   # Pinned CLI tools & operational tasks
 ```
@@ -60,49 +57,31 @@ homelab/
 
 ## 🚀 Active Workloads & Services
 
-* **Dashboard**: [Homepage](https://gethomepage.dev/) (`http://homepage.homenir.com`)
-  * Custom Apple Liquid Glass UI aesthetic with live cluster metrics.
-  * Exposed on LAN via Cilium Ingress (`192.168.18.195`) + ExternalDNS.
-  * Hardened non-root security profile (`runAsUser: 1000`, dropped capabilities).
-* **Identity & Access Management**: [ZITADEL](https://zitadel.com/) (`https://auth.homenir.com`)
-  * Centralized Identity Provider (IdP) for homelab Single Sign-On (SSO) and OIDC (`ExternalSecure: true`).
-  * Backed by a dedicated CloudNativePG HA PostgreSQL cluster with Barman Cloud GCS backups and automated schema bootstrapping.
-  * Exposed via Cloudflare Tunnel -> **Cilium Gateway API** (`192.168.18.196`) with native HTTP/2 (`h2c`) upstream gRPC multiplexing.
-  * Instrumented with OpenTelemetry distributed tracing (`zitadel` gRPC + `zitadel-login` HTTP) exported to Tempo and Mimir.
-* **Bookmarks**: [Linkding](https://github.com/sissbruecker/linkding) (`https://linkding.homenir.com`)
-  * Integrated with **ZITADEL OIDC** for single sign-on authentication.
-  * Backed by a dedicated CNPG database (`linkding`) with daily GCS backups, ESO-managed secrets, and local-path PVC storage.
-  * Exposed via Cloudflare Tunnel -> Cilium Ingress (`192.168.18.195`).
-* **Workflow Automation**: [n8n](https://n8n.io/) (`https://n8n.homenir.com`)
-  * Self-hosted workflow automation platform exposed via Cloudflare Tunnel -> Cilium Ingress (`192.168.18.195`).
-  * Backed by a dedicated CNPG database (`n8n`) with daily GCS backups, ESO-managed encryption/database secrets, and local-path PVC storage.
-* **Home Automation**: [Home Assistant](https://www.home-assistant.io/) (`http://ha.homenir.com`)
-  * Containerized Home Assistant core with host Bluetooth integration via declarative `node-bluez` DaemonSet.
-  * D-Bus socket sharing and unconfined AppArmor for direct hardware Bluetooth device tracking, exposed on LAN via Cilium Ingress (`192.168.18.195`) + ExternalDNS.
-* **Observability & Dashboards**: [Grafana](https://grafana.homenir.com) + LGTM Stack (Mimir, Loki, Tempo) & OpenTelemetry
-  * Exposed via Cloudflare Tunnel (`192.168.18.195`) with ZITADEL OIDC SSO (local login form disabled).
-  * Unified metrics (Mimir), logs (Loki), traces (Tempo), and trace-derived `span_metrics` RED metrics with cross-signal trace-to-logs and trace-to-metrics correlation.
-  * Declaratively provisioned dashboards: Cluster Overview, Node Hostmetrics, Workloads & Cloudflare Tunnel, Logs Overview, and Traces & ZITADEL.
-  * Declarative Grafana Unified Alerting for Kubernetes workload/Deployment/StatefulSet health, container restarts, CNPG database replicas, and `ERROR+` application logs (currently viewable in Grafana UI; Email & Telegram notifications planned).
-* **Network Observability**: [Hubble](https://github.com/cilium/hubble)
-  * Deep eBPF-level flow inspection and real-time service map via Hubble UI.
+* **Dashboard — [Homepage](https://gethomepage.dev/)** (`http://homepage.homenir.com`): Cluster dashboard with live Kubernetes metrics; LAN-only via Cilium Ingress + ExternalDNS, hardened non-root container.
+* **Identity & SSO — [ZITADEL](https://zitadel.com/)** (`https://auth.homenir.com`): Centralized OIDC/SSO provider backed by dedicated CNPG + GCS backups, exposed via Cloudflare Tunnel + Cilium Gateway API (`h2c`), with OTel tracing and NetworkPolicies.
+* **Password Manager — [Vaultwarden](https://github.com/dani-garcia/vaultwarden)** (`https://vault.homenir.com`): Self-hosted password manager with ZITADEL OIDC SSO, dedicated CNPG + GCS backups, ESO secrets, NetworkPolicies, and Cloudflare Tunnel ingress.
+* **Bookmarks — [Linkding](https://github.com/sissbruecker/linkding)** (`https://linkding.homenir.com`): Bookmark manager with ZITADEL OIDC SSO, dedicated CNPG + GCS backups, NetworkPolicies, and Cloudflare Tunnel ingress.
+* **Workflow Automation — [n8n](https://n8n.io/)** (`https://n8n.homenir.com`): Automation platform backed by dedicated CNPG + GCS backups, ESO secrets, NetworkPolicies, and Cloudflare Tunnel ingress.
+* **Home Automation — [Home Assistant](https://www.home-assistant.io/)** (`http://ha.homenir.com`): Smart home hub with host Bluetooth (`node-bluez` DaemonSet + D-Bus); LAN-only via Cilium Ingress + ExternalDNS.
+* **Observability — [Grafana](https://grafana.homenir.com) + LGTM Stack**: Unified metrics (Mimir), logs (Loki), traces (Tempo), declarative dashboards, and Unified Alerting; exposed via Cloudflare Tunnel with ZITADEL OIDC SSO.
+* **Network Observability — [Hubble](https://github.com/cilium/hubble)**: eBPF flow inspection and service map UI.
 
 ---
 
-## 🗺️ Planned Roadmap & Improvements
+## 🗺️ Planned Roadmap
 
-* [ ] **Automated TLS & Security**:
-  * [ ] Configure `cert-manager` `ClusterIssuer` for automated Let's Encrypt / Cloudflare Origin TLS certificates.
-  * [ ] Enforce HTTPS end-to-end on Gateway and LAN Ingress endpoints.
-* [ ] **Observability & Apps**:
+* [ ] **Automated TLS & HTTPS**:
+  * [ ] Configure `cert-manager` `ClusterIssuer` for automated Let's Encrypt / Cloudflare Origin certificates.
+  * [ ] Enforce end-to-end HTTPS on Gateway and LAN Ingress endpoints.
+* [ ] **Monitoring & Notifications**:
   * [ ] Deploy Uptime Kuma for service availability monitoring.
-  * [ ] Deploy Vaultwarden for self-hosted password management.
+  * [ ] Add Email / Telegram notification channels for Grafana Unified Alerting.
 
 ---
 
 ## 📦 DevContainer & DevPod
 
-This repository includes a [DevContainer definition](.devcontainer/devcontainer.json) that provisions `ubuntu:26.04` with [`mise`](https://mise.jdx.dev/) and all pinned CLI tools from [`mise.toml`](mise.toml), mounts your host `~/.kube` directory, and configures the `k=kubectl` shell alias.
+This repository includes a [DevContainer definition](.devcontainer/devcontainer.json) that provisions `ubuntu:26.04` with [`mise`](https://mise.jdx.dev/) and all pinned CLI tools from [`mise.toml`](mise.toml), mounts your host `~/.kube` directory, rewrites GitHub HTTPS remotes to SSH, and configures the `k=kubectl` shell alias.
 
 ### Prerequisites (on the host machine)
 
