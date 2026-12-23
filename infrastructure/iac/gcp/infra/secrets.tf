@@ -138,3 +138,19 @@ module "vaultwarden_sso_client_secret" {
     app        = "vaultwarden"
   }
 }
+
+module "uptime_kuma_admin_password" {
+  source         = "../modules/secret"
+  secret_id      = "UPTIME_KUMA_ADMIN_PASSWORD"
+  manage_version = true
+
+  generate = {
+    method = "base64"
+    length = 32
+  }
+
+  labels = {
+    managed-by = "terraform"
+    app        = "uptime-kuma"
+  }
+}
