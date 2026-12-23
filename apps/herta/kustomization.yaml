@@ -7,3 +7,4 @@ resources:
   - zitadel
   - n8n
   - vaultwarden
+  - uptime-kuma
