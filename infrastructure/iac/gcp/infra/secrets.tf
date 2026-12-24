@@ -154,3 +154,30 @@ module "uptime_kuma_admin_password" {
     app        = "uptime-kuma"
   }
 }
+
+module "homepage_auth_secret" {
+  source         = "../modules/secret"
+  secret_id      = "HOMEPAGE_AUTH_SECRET"
+  manage_version = true
+
+  generate = {
+    method = "base64"
+    length = 32
+  }
+
+  labels = {
+    managed-by = "terraform"
+    app        = "homepage"
+  }
+}
+
+module "homepage_oidc_client_secret" {
+  source         = "../modules/secret"
+  secret_id      = "HOMEPAGE_OIDC_CLIENT_SECRET"
+  manage_version = false
+
+  labels = {
+    managed-by = "terraform"
+    app        = "homepage"
+  }
+}
