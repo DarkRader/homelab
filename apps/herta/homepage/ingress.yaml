@@ -4,8 +4,6 @@ metadata:
   name: homepage
   labels:
     app.kubernetes.io/name: homepage
-  annotations:
-    external-dns.alpha.kubernetes.io/hostname: homepage.homenir.com
 spec:
   ingressClassName: cilium
   rules:

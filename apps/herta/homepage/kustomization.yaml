@@ -3,4 +3,7 @@ kind: Kustomization
 namespace: homepage
 resources:
   - ../../base/homepage
+  - configmap.yaml
+  - secret.yaml
   - ingress.yaml
+  - networkpolicy.yaml
