@@ -7,7 +7,7 @@ yamlfmt = "0.21.0"
 flux2 = "2.10.2"
 python = "3.15.3"
 gcloud = "589.0.0"
-"aqua:cilium/hubble" = "1.20.5"
+"aqua:cilium/hubble" = "1.20.6"
 
 [env]
 CLOUDSDK_PYTHON = "{{env.HOME}}/.local/share/mise/installs/python/3.15.3/bin/python3"
