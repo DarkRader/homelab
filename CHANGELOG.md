@@ -1,5 +1,47 @@
 # Changelog
 
+## [1.1.0](https://github.com/DarkRader/homelab/compare/v1.0.0...v1.1.0) (2026-12-25)
+
+
+### ✨ New Features
+
+* **homepage:** enable ZITADEL OIDC SSO, HTTPS tunnel, and NetworkPolicies ([#23](https://github.com/DarkRader/homelab/issues/23)) ([13c6f6e](https://github.com/DarkRader/homelab/commit/13c6f6e509ba7949c044c99a0b62093b43893b46))
+* **uptime-kuma:** deploy Uptime Kuma monitoring app ([16bdd38](https://github.com/DarkRader/homelab/commit/16bdd38a344dc1cc3eb741eca2a78cb26107b45d))
+
+
+### 🧱 Updates & Improvements
+
+* **deps:** update cloudflare/cloudflared docker tag to v2026.12.2 ([#26](https://github.com/DarkRader/homelab/issues/26)) ([7463703](https://github.com/DarkRader/homelab/commit/7463703930d83420bd1298a00eb3611e819fa0e7))
+* **deps:** update dependency aqua:cilium/hubble to v1.20.6 ([#24](https://github.com/DarkRader/homelab/issues/24)) ([d21d46a](https://github.com/DarkRader/homelab/commit/d21d46a04e3a31b761bd59805c4c1d754233996b))
+* **deps:** update dependency jdx/hk to v2.18.0 ([#37](https://github.com/DarkRader/homelab/issues/37)) ([ceb908d](https://github.com/DarkRader/homelab/commit/ceb908db954f89d64272d7622b162fac4ee4b364))
+* **deps:** update docker.n8n.io/n8nio/n8n docker tag to v3.8.2 ([#27](https://github.com/DarkRader/homelab/issues/27)) ([9e52e28](https://github.com/DarkRader/homelab/commit/9e52e2895439dfd9511ed95dc11b0ca30e522195))
+* **deps:** update ghcr.io/gethomepage/homepage docker tag to v2.11.0 ([#28](https://github.com/DarkRader/homelab/issues/28)) ([318e6ec](https://github.com/DarkRader/homelab/commit/318e6ecb55f8cd176ee13f6a9e99bb947573aaf7))
+* **deps:** update helm release cert-manager to v1.22.0 ([#31](https://github.com/DarkRader/homelab/issues/31)) ([3820fd9](https://github.com/DarkRader/homelab/commit/3820fd9be6f0dd2f17bbdd1d682e866dcdc1867b))
+* **deps:** update helm release cilium to v1.20.6 ([#25](https://github.com/DarkRader/homelab/issues/25)) ([c9cf19b](https://github.com/DarkRader/homelab/commit/c9cf19b2779db64b27be9d01bd2d6abb5e9249b0))
+* **deps:** update helm release cloudnative-pg to v0.30.0 ([#32](https://github.com/DarkRader/homelab/issues/32)) ([4ab600e](https://github.com/DarkRader/homelab/commit/4ab600e56660e3587c7b1247a0dc498dcaaddeaa))
+* **deps:** update helm release external-secrets to v2.15.0 ([#33](https://github.com/DarkRader/homelab/issues/33)) ([9e3581f](https://github.com/DarkRader/homelab/commit/9e3581fd3dc97d7a3425590b25f99a753f324884))
+* **deps:** update helm release external-secrets to v3 ([#36](https://github.com/DarkRader/homelab/issues/36)) ([b1fd1c1](https://github.com/DarkRader/homelab/commit/b1fd1c13775e1317a45ca5a8508e6bea89e36f4e))
+* **deps:** update helm release loki to v7.8.0 ([#34](https://github.com/DarkRader/homelab/issues/34)) ([12fe05a](https://github.com/DarkRader/homelab/commit/12fe05a3a9fc8b7f1c7248c840a540caba22c97f))
+* **deps:** update helm release opentelemetry-operator to v0.132.0 ([#35](https://github.com/DarkRader/homelab/issues/35)) ([17f5a89](https://github.com/DarkRader/homelab/commit/17f5a8968aa1a474752bf797ab33257b89e463b2))
+* **deps:** update jdx/mise-action action to v5.7.0 ([#15](https://github.com/DarkRader/homelab/issues/15)) ([ee882d7](https://github.com/DarkRader/homelab/commit/ee882d748ea68b49873400e8e2f3f331a56aa2e7))
+* **deps:** update ubuntu docker tag to v26 ([#30](https://github.com/DarkRader/homelab/issues/30)) ([52daecf](https://github.com/DarkRader/homelab/commit/52daecfa2870e49d6133be3da876929f1df2df21))
+* **deps:** update vaultwarden/server docker tag to v1.38.0 ([#29](https://github.com/DarkRader/homelab/issues/29)) ([7485161](https://github.com/DarkRader/homelab/commit/7485161ab7970998e2135073e32de9028f27eadd))
+* **home-assistant:** update version ([e02b359](https://github.com/DarkRader/homelab/commit/e02b35965159ac8ce9f4650fd5b26125d18daa84))
+* **homepage:** update Uptime Kuma link ([4605ae1](https://github.com/DarkRader/homelab/commit/4605ae112d1582d01ce96c27989fb146f717f2cb))
+* **iac:** add GCP admin password secret for uptime-kuma ([#22](https://github.com/DarkRader/homelab/issues/22)) ([727f650](https://github.com/DarkRader/homelab/commit/727f650f5d39da370ba5b5a2b8155e6e0368c861))
+* **k8s:** enable Flux CRD upgrades, Recreate strategy for PVC apps, and zitadel repo namespace ([d6a0991](https://github.com/DarkRader/homelab/commit/d6a0991a57a9c41499c3a8a952147469d076648a))
+* **renovate:** enable Kubernetes, Flux HelmRelease, and hk.pkl dependency tracking ([5673218](https://github.com/DarkRader/homelab/commit/56732186489483901bc38770d8762e6e3dae2d57))
+
+
+### 🛠️ Fixes
+
+* **renovate:** fix hk.pkl custom regex replacement template ([f798cbf](https://github.com/DarkRader/homelab/commit/f798cbfd92fa6d23bfd74a8f7a017bea8a54ff03))
+
+
+### 📝 Documentation
+
+* **readme:** update current services, trim descriptions, and clean up roadmap ([efbd932](https://github.com/DarkRader/homelab/commit/efbd932010526eac451d203d42d7c013b2dd3b95))
+
 ## [1.0.0](https://github.com/DarkRader/homelab/compare/v0.0.1...v1.0.0) (2026-12-22)
 
 Initial major release establishing the core homelab infrastructure, observability, automated backups, and the first set of self-hosted applications.
