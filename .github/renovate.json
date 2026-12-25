@@ -23,12 +23,24 @@
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Update hk pkl package URLs in hk.pkl",
+      "description": "Update hk Config.pkl URL in hk.pkl",
       "managerFilePatterns": ["/^hk\\.pkl$/"],
       "matchStrings": [
-        "package://github\\.com/jdx/hk/releases/download/(?<currentValue>v[^/]+)/hk@[^#]+#"
+        "package://github\\.com/jdx/hk/releases/download/v(?<currentValue>[^/]+)/hk@[^#]+#/Config\\.pkl"
       ],
-      "autoReplaceStringTemplate": "package://github.com/jdx/hk/releases/download/{{{newValue}}}/hk@{{{newVersion}}}#",
+      "autoReplaceStringTemplate": "package://github.com/jdx/hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}#/Config.pkl",
+      "depNameTemplate": "jdx/hk",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Update hk Builtins.pkl URL in hk.pkl",
+      "managerFilePatterns": ["/^hk\\.pkl$/"],
+      "matchStrings": [
+        "package://github\\.com/jdx/hk/releases/download/v(?<currentValue>[^/]+)/hk@[^#]+#/Builtins\\.pkl"
+      ],
+      "autoReplaceStringTemplate": "package://github.com/jdx/hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}#/Builtins.pkl",
       "depNameTemplate": "jdx/hk",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.*)$"
