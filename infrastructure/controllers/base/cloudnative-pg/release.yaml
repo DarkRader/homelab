@@ -15,9 +15,11 @@ spec:
         namespace: cnpg-system
   targetNamespace: cnpg-system
   install:
+    crds: CreateReplace
     createNamespace: true
     remediation:
       retries: 3
   upgrade:
+    crds: CreateReplace
     remediation:
       retries: 3

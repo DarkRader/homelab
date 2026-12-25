@@ -16,6 +16,15 @@ spec:
         name: cilium
         namespace: kube-system
 
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+
   valuesFrom:
     - kind: ConfigMap
       name: cilium-values

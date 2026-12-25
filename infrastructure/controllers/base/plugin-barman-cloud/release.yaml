@@ -16,9 +16,11 @@ spec:
         namespace: cnpg-system
       interval: 12h
   install:
+    crds: CreateReplace
     createNamespace: false
     remediation:
       retries: 3
   upgrade:
+    crds: CreateReplace
     remediation:
       retries: 3
