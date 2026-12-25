@@ -7,6 +7,33 @@
   "baseBranchPatterns": ["main"],
   "prConcurrentLimit": 5,
   "platformAutomerge": true,
+  "kubernetes": {
+    "managerFilePatterns": [
+      "/(^|/)apps/.+\\.ya?ml$/",
+      "/(^|/)infrastructure/.+\\.ya?ml$/"
+    ]
+  },
+  "flux": {
+    "managerFilePatterns": [
+      "/(^|/)apps/.+\\.ya?ml$/",
+      "/(^|/)infrastructure/.+\\.ya?ml$/",
+      "/(^|/)clusters/.+\\.ya?ml$/"
+    ]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Update hk pkl package URLs in hk.pkl",
+      "managerFilePatterns": ["/^hk\\.pkl$/"],
+      "matchStrings": [
+        "package://github\\.com/jdx/hk/releases/download/(?<currentValue>v[^/]+)/hk@[^#]+#"
+      ],
+      "autoReplaceStringTemplate": "package://github.com/jdx/hk/releases/download/{{{newValue}}}/hk@{{{newVersion}}}#",
+      "depNameTemplate": "jdx/hk",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.*)$"
+    }
+  ],
   "packageRules": [
     {
       "matchUpdateTypes": ["patch"],
