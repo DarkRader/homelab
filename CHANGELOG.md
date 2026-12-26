@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.1.1](https://github.com/DarkRader/homelab/compare/v1.1.0...v1.1.1) (2026-12-26)
+
+
+### 🧱 Updates & Improvements
+
+* **apps:** add resource limits and health probes to app deployments ([6dfda1c](https://github.com/DarkRader/homelab/commit/6dfda1c3af16c3b730ee4847dac4d30944635084))
+* **deps:** update hk to v2.19.0 ([#40](https://github.com/DarkRader/homelab/issues/40)) ([3e91be1](https://github.com/DarkRader/homelab/commit/3e91be1c7276edc8dc62c73b093f54c0445240f2))
+* **external-dns:** restrict DNS management to annotated Ingresses ([1878100](https://github.com/DarkRader/homelab/commit/1878100f87852a756ffe60f287e103ded702be8f))
+* **renovate:** group hk, flux, and terraform updates into single PRs ([3d0399b](https://github.com/DarkRader/homelab/commit/3d0399bb10503defce7fbf44c265f46d306f37d9))
+
+
+### 📝 Documentation
+
+* update README for Uptime Kuma and Homepage OIDC and fix Vaultwarden typo ([62bf1ef](https://github.com/DarkRader/homelab/commit/62bf1ef44a41b456a01eba5467bfeda063685944))
+
 ## [1.1.0](https://github.com/DarkRader/homelab/compare/v1.0.0...v1.1.0) (2026-12-25)
 
 
