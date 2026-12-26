@@ -1,6 +1,8 @@
 domainFilters:
   - homenir.com
 
+annotationFilter: "external-dns.alpha.kubernetes.io/hostname"
+
 txtOwnerId: herta
 txtPrefix: "k8s."
 
