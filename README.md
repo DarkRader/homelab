@@ -57,12 +57,13 @@ homelab/
 
 ## 🚀 Active Workloads & Services
 
-* **Dashboard — [Homepage](https://gethomepage.dev/)** (`http://homepage.homenir.com`): Cluster dashboard with live Kubernetes metrics; LAN-only via Cilium Ingress + ExternalDNS, hardened non-root container.
+* **Dashboard — [Homepage](https://gethomepage.dev/)** (`https://homepage.homenir.com`): Cluster dashboard with live Kubernetes metrics, ZITADEL OIDC SSO, NetworkPolicies, hardened non-root container, and Cloudflare Tunnel ingress.
 * **Identity & SSO — [ZITADEL](https://zitadel.com/)** (`https://auth.homenir.com`): Centralized OIDC/SSO provider backed by dedicated CNPG + GCS backups, exposed via Cloudflare Tunnel + Cilium Gateway API (`h2c`), with OTel tracing and NetworkPolicies.
 * **Password Manager — [Vaultwarden](https://github.com/dani-garcia/vaultwarden)** (`https://vault.homenir.com`): Self-hosted password manager with ZITADEL OIDC SSO, dedicated CNPG + GCS backups, ESO secrets, NetworkPolicies, and Cloudflare Tunnel ingress.
 * **Bookmarks — [Linkding](https://github.com/sissbruecker/linkding)** (`https://linkding.homenir.com`): Bookmark manager with ZITADEL OIDC SSO, dedicated CNPG + GCS backups, NetworkPolicies, and Cloudflare Tunnel ingress.
 * **Workflow Automation — [n8n](https://n8n.io/)** (`https://n8n.homenir.com`): Automation platform backed by dedicated CNPG + GCS backups, ESO secrets, NetworkPolicies, and Cloudflare Tunnel ingress.
 * **Home Automation — [Home Assistant](https://www.home-assistant.io/)** (`http://ha.homenir.com`): Smart home hub with host Bluetooth (`node-bluez` DaemonSet + D-Bus); LAN-only via Cilium Ingress + ExternalDNS.
+* **Service Monitoring — [Uptime Kuma](https://uptime.kuma.pet/)** (`https://status.homenir.com`): Self-hosted uptime & status monitoring backed by SQLite PVC, ESO admin bootstrap, NetworkPolicies, and Cloudflare Tunnel ingress.
 * **Observability — [Grafana](https://grafana.homenir.com) + LGTM Stack**: Unified metrics (Mimir), logs (Loki), traces (Tempo), declarative dashboards, and Unified Alerting; exposed via Cloudflare Tunnel with ZITADEL OIDC SSO.
 * **Network Observability — [Hubble](https://github.com/cilium/hubble)**: eBPF flow inspection and service map UI.
 
@@ -73,8 +74,7 @@ homelab/
 * [ ] **Automated TLS & HTTPS**:
   * [ ] Configure `cert-manager` `ClusterIssuer` for automated Let's Encrypt / Cloudflare Origin certificates.
   * [ ] Enforce end-to-end HTTPS on Gateway and LAN Ingress endpoints.
-* [ ] **Monitoring & Notifications**:
-  * [ ] Deploy Uptime Kuma for service availability monitoring.
+* [ ] **Alert Notifications**:
   * [ ] Add Email / Telegram notification channels for Grafana Unified Alerting.
 
 ---

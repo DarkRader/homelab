@@ -39,7 +39,7 @@
         icon: mdi-shield-key-#38bdf8
         href: https://auth.homenir.com
         description: Identity & Access Management
-    - Vaulwarden:
+    - Vaultwarden:
         icon: si-vaultwarden-#38bdf8
         href: https://vault.homenir.com
         description: Password Management
