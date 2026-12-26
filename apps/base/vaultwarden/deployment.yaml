@@ -54,6 +54,14 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
 
+          resources:
+            requests:
+              cpu: 25m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+
           volumeMounts:
             - mountPath: /data
               name: vaultwarden-data

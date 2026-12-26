@@ -28,6 +28,28 @@ spec:
           ports:
             - containerPort: 3000
 
+          livenessProbe:
+            httpGet:
+              path: /api/healthcheck
+              port: 3000
+              httpHeaders:
+                - name: Host
+                  value: homepage.homenir.com
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 5
+
+          readinessProbe:
+            httpGet:
+              path: /api/healthcheck
+              port: 3000
+              httpHeaders:
+                - name: Host
+                  value: homepage.homenir.com
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+
           securityContext:
             allowPrivilegeEscalation: false
             runAsNonRoot: true
@@ -70,10 +92,10 @@ spec:
           resources:
             requests:
               cpu: 50m
-              memory: 64Mi
+              memory: 128Mi
             limits:
               cpu: 500m
-              memory: 256Mi
+              memory: 384Mi
       volumes:
         - name: homepage-config
           configMap:
