@@ -48,6 +48,18 @@
   ],
   "packageRules": [
     {
+      "groupName": "hk",
+      "matchPackageNames": ["hk", "jdx/hk"]
+    },
+    {
+      "groupName": "flux",
+      "matchPackageNames": ["flux2", "fluxcd/flux2"]
+    },
+    {
+      "groupName": "terraform",
+      "matchPackageNames": ["terraform", "hashicorp/terraform"]
+    },
+    {
       "matchUpdateTypes": ["patch"],
       "automerge": false,
       "prPriority": 20,
