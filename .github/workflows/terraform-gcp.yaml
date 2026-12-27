@@ -41,7 +41,7 @@ jobs:
           service_account: ${{ env.PLANNER_SA }}
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.7.0
+        uses: jdx/mise-action@v5.7.1
         with:
           install_args: "terraform"
 
@@ -64,7 +64,7 @@ jobs:
           service_account: ${{ env.APPLIER_SA }}
 
       - name: Setup mise
-        uses: jdx/mise-action@v5.7.0
+        uses: jdx/mise-action@v5.7.1
         with:
           install_args: "terraform"
 
