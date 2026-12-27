@@ -1,45 +1,43 @@
 - Infrastructure:
-    - Router:
-        icon: si-openrouter-#38bdf8
-        href: https://192.168.18.1:80/
-        description: Home Router
-    - Flux CD:
-        icon: si-flux-#38bdf8
-        href: https://fluxcd.io/
-        description: GitOps Delivery Engine
+  - Router:
+      icon: si-openrouter-#38bdf8
+      href: https://192.168.18.1:80/
+      description: Home Router
+  - Flux CD:
+      icon: si-flux-#38bdf8
+      href: https://fluxcd.io/
+      description: GitOps Delivery Engine
 
 - Application:
-    - Linkding:
-        icon: mdi-bookmark-box-multiple-#38bdf8
-        href: https://linkding.homenir.com
-        description: Bookmark Manager
-
-    - Home Assistant:
-        icon: si-homeassistant-#38bdf8
-        href: http://ha.homenir.com
-        description: Home Automation Hub
-
-    - N8n:
-        icon: si-n8n-#38bdf8
-        href: https://n8n.homenir.com
-        description: Workflow Automation Platform
+  - Linkding:
+      icon: mdi-bookmark-box-multiple-#38bdf8
+      href: https://linkding.homenir.com
+      description: Bookmark Manager
+  - Home Assistant:
+      icon: si-homeassistant-#38bdf8
+      href: http://ha.homenir.com
+      description: Home Automation Hub
+  - N8n:
+      icon: si-n8n-#38bdf8
+      href: https://n8n.homenir.com
+      description: Workflow Automation Platform
 
 - Monitoring:
-    - Grafana:
-        icon: si-grafana-#38bdf8
-        href: https://grafana.homenir.com
-        description: Visualization Dashboards
-    - Uptime Kuma:
-        icon: si-uptimekuma-#38bdf8
-        href: https://status.homenir.com
-        description: Service Monitor & Status
+  - Grafana:
+      icon: si-grafana-#38bdf8
+      href: https://grafana.homenir.com
+      description: Visualization Dashboards
+  - Uptime Kuma:
+      icon: si-uptimekuma-#38bdf8
+      href: https://status.homenir.com
+      description: Service Monitor & Status
 
 - Security and Identity:
-    - Zitadel:
-        icon: mdi-shield-key-#38bdf8
-        href: https://auth.homenir.com
-        description: Identity & Access Management
-    - Vaultwarden:
-        icon: si-vaultwarden-#38bdf8
-        href: https://vault.homenir.com
-        description: Password Management
+  - Zitadel:
+      icon: mdi-shield-key-#38bdf8
+      href: https://auth.homenir.com
+      description: Identity & Access Management
+  - Vaultwarden:
+      icon: si-vaultwarden-#38bdf8
+      href: https://vault.homenir.com
+      description: Password Management
