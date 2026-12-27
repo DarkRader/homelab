@@ -24,7 +24,6 @@ spec:
                     operator: In
                     values:
                       - mirader
-                      # - acerrader
       containers:
         - name: bluez-installer
           image: ubuntu:26.04

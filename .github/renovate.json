@@ -71,7 +71,7 @@
     {
       "matchUpdateTypes": ["minor"],
       "automerge": false,
-      "prPriority": 20,
+      "prPriority": 10,
       "addLabels": ["minor"],
       "matchPackageNames": [
         "*"
@@ -80,7 +80,7 @@
     {
       "matchUpdateTypes": ["major"],
       "automerge": false,
-      "prPriority": 20,
+      "prPriority": 0,
       "addLabels": ["major"],
       "matchPackageNames": [
         "*"
