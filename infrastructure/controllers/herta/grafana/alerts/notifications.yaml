@@ -4,7 +4,7 @@ templates:
   - orgId: 1
     name: telegram_message
     template: |
-      {{- define "telegram.message" -}}
+      {{ define "telegram.message" }}
       {{- if eq .Status "resolved" -}}
       ✅ <b>RESOLVED ({{ len .Alerts.Resolved }})</b>
       {{- else if eq .CommonLabels.severity "critical" -}}
@@ -25,7 +25,7 @@ templates:
         {{ if .GeneratorURL }}<a href="{{ .GeneratorURL }}">Open in Grafana</a>{{ end }}{{ if and .GeneratorURL .SilenceURL }} · {{ end }}{{ if .SilenceURL }}<a href="{{ .SilenceURL }}">Silence</a>{{ end }}
       {{- end }}
       {{ end -}}
-      {{- end -}}
+      {{ end }}
 
 deleteMuteTimes:
   - orgId: 1
