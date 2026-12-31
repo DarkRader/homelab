@@ -1,27 +1,33 @@
 apiVersion: 1
 
-muteTimes:
+contactPoints:
+  - orgId: 1
+    name: telegram
+    receivers:
+      - uid: telegram-alerts
+        type: telegram
+        disableResolveMessage: false
+        settings:
+          bottoken: "${TELEGRAM_BOT_TOKEN}"
+          chatid: "${TELEGRAM_CHAT_ID}"
+          parse_mode: HTML
+
+deleteMuteTimes:
   - orgId: 1
     name: grafana-ui-only
-    time_intervals:
-      - times:
-          - start_time: "00:00"
-            end_time: "24:00"
 
 policies:
   - orgId: 1
-    receiver: grafana-default-email
+    receiver: telegram
     group_by:
       - grafana_folder
       - alertname
     group_wait: 30s
     group_interval: 5m
     repeat_interval: 4h
-    # Alerts stay muted for external delivery until Email/Telegram contact points are added;
-    # all evaluating/firing alerts remain visible in Grafana Alerting UI.
     routes:
-      - receiver: grafana-default-email
+      - receiver: telegram
         object_matchers:
-          - ["alertname", "=~", ".+"]
-        mute_time_intervals:
-          - grafana-ui-only
+          - ["severity", "=", "critical"]
+        group_wait: 15s
+        repeat_interval: 1h

@@ -181,3 +181,25 @@ module "homepage_oidc_client_secret" {
     app        = "homepage"
   }
 }
+
+module "telegram_bot_token" {
+  source         = "../modules/secret"
+  secret_id      = "TELEGRAM_BOT_TOKEN"
+  manage_version = false
+
+  labels = {
+    managed-by = "terraform"
+    app        = "grafana"
+  }
+}
+
+module "telegram_chat_id" {
+  source         = "../modules/secret"
+  secret_id      = "TELEGRAM_CHAT_ID"
+  manage_version = false
+
+  labels = {
+    managed-by = "terraform"
+    app        = "grafana"
+  }
+}
