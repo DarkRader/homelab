@@ -1,9 +1,6 @@
 deploymentStrategy:
   type: Recreate
 
-envFromSecrets:
-  - name: grafana-telegram-secrets
-
 # configuration to make dashboard configmaps discoverable
 sidecar:
   datasources:
