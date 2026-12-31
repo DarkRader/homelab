@@ -1,5 +1,32 @@
 apiVersion: 1
 
+templates:
+  - orgId: 1
+    name: telegram_message
+    template: |
+      {{- define "telegram.message" -}}
+      {{- if eq .Status "resolved" -}}
+      ✅ <b>RESOLVED ({{ len .Alerts.Resolved }})</b>
+      {{- else if eq .CommonLabels.severity "critical" -}}
+      🔴 <b>CRITICAL · FIRING ({{ len .Alerts.Firing }})</b>
+      {{- else -}}
+      🟠 <b>{{ if .CommonLabels.severity }}{{ .CommonLabels.severity | toUpper }} · {{ end }}FIRING ({{ len .Alerts.Firing }})</b>
+      {{- end }}
+      <b>{{ .CommonLabels.alertname }}</b>
+      {{ range .Alerts }}
+      • <b>{{ or .Annotations.summary .Labels.alertname }}</b>
+      {{- if .Annotations.description }}
+        {{ .Annotations.description }}
+      {{- end }}
+      {{- if .Labels.k8s_namespace_name }}
+        <code>{{ .Labels.k8s_namespace_name }}</code>{{- if .Labels.k8s_node_name }} · node <code>{{ .Labels.k8s_node_name }}</code>{{- end }}
+      {{- end }}
+      {{- if or .GeneratorURL .SilenceURL }}
+        {{ if .GeneratorURL }}<a href="{{ .GeneratorURL }}">Open in Grafana</a>{{ end }}{{ if and .GeneratorURL .SilenceURL }} · {{ end }}{{ if .SilenceURL }}<a href="{{ .SilenceURL }}">Silence</a>{{ end }}
+      {{- end }}
+      {{ end -}}
+      {{- end -}}
+
 deleteMuteTimes:
   - orgId: 1
     name: grafana-ui-only
