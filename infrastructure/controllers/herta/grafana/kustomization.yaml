@@ -4,6 +4,7 @@ namespace: monitoring
 
 resources:
   - ../../base/grafana
+  - secret.yaml
   - ingress.yaml
   - dashboards
   - alerts
