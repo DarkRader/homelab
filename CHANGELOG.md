@@ -11,12 +11,10 @@
 ### 🧱 Updates & Improvements
 
 * **apps:** add resource limits and health probes to app deployments ([6dfda1c](https://github.com/DarkRader/homelab/commit/6dfda1c3af16c3b730ee4847dac4d30944635084))
-* **deps:** update docker.n8n.io/n8nio/n8n docker tag to v3.8.4 ([#45](https://github.com/DarkRader/homelab/issues/45)) ([bde0647](https://github.com/DarkRader/homelab/commit/bde06470a3fde6251189e71bcd2588346634ea98))
 * **deps:** update docker.n8n.io/n8nio/n8n docker tag to v3.8.5 ([#46](https://github.com/DarkRader/homelab/issues/46)) ([9692f0c](https://github.com/DarkRader/homelab/commit/9692f0cc674f660fa25b82779fe69d3787f3ad82))
 * **deps:** update ghcr.io/home-assistant/home-assistant docker tag to v2026.12.4 ([#42](https://github.com/DarkRader/homelab/issues/42)) ([ec18949](https://github.com/DarkRader/homelab/commit/ec18949837423b058e6f6ffc27b91d6567d05e72))
 * **deps:** update helm release mimir-distributed to v6.2.4 ([#44](https://github.com/DarkRader/homelab/issues/44)) ([074d988](https://github.com/DarkRader/homelab/commit/074d988e906b7e4dd53750861f5357c42b909b95))
 * **deps:** update hk to v2.19.0 ([#40](https://github.com/DarkRader/homelab/issues/40)) ([3e91be1](https://github.com/DarkRader/homelab/commit/3e91be1c7276edc8dc62c73b093f54c0445240f2))
-* **deps:** update jdx/mise-action action to v5.7.1 ([#41](https://github.com/DarkRader/homelab/issues/41)) ([cca0aab](https://github.com/DarkRader/homelab/commit/cca0aab38227211c58e4a83b5ef2d1e9cabfa2b9))
 * **deps:** update jdx/mise-action action to v5.8.0 ([#43](https://github.com/DarkRader/homelab/issues/43)) ([4bd38bb](https://github.com/DarkRader/homelab/commit/4bd38bb32af3d1b79e7e506d07325945bcf0a3b6))
 * **external-dns:** restrict DNS management to annotated Ingresses ([1878100](https://github.com/DarkRader/homelab/commit/1878100f87852a756ffe60f287e103ded702be8f))
 * **grafana:** add custom HTML notification template for Telegram alerts ([2d7da26](https://github.com/DarkRader/homelab/commit/2d7da2629efaa165abc3d779035c9ac84a78b42d))
