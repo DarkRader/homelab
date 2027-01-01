@@ -7,6 +7,7 @@
   "baseBranchPatterns": ["main"],
   "prConcurrentLimit": 5,
   "platformAutomerge": true,
+  "minimumReleaseAge": "7 days",
   "kubernetes": {
     "managerFilePatterns": [
       "/(^|/)apps/.+\\.ya?ml$/",
